@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.7.15](https://github.com/danielclasen/faderz/compare/v0.7.14...v0.7.15) (2026-12-09)
+
+
+### Bug Fixes
+
+* **deps:** take samplez 0.28.4 and serde 1.0.230 ([#241](https://github.com/danielclasen/faderz/issues/241)) ([df39ee9](https://github.com/danielclasen/faderz/commit/df39ee92007157100ea38b6c82c0fccc04eeb56f))
+* **web:** jump the meter bars when PFL switches on or off ([#239](https://github.com/danielclasen/faderz/issues/239)) ([a17a133](https://github.com/danielclasen/faderz/commit/a17a133ab0d051e65d62b4499a2a8a231f19a0d7))
+
 ## [0.7.14](https://github.com/danielclasen/faderz/compare/v0.7.13...v0.7.14) (2026-12-08)
 
 
