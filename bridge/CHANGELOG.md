@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.8](https://github.com/danielclasen/faderz/compare/faderz-bridge-v0.4.7...faderz-bridge-v0.4.8) (2026-12-09)
+
+
+### Bug Fixes
+
+* **deps:** take samplez 0.28.4 and serde 1.0.230 ([#241](https://github.com/danielclasen/faderz/issues/241)) ([df39ee9](https://github.com/danielclasen/faderz/commit/df39ee92007157100ea38b6c82c0fccc04eeb56f))
+
 ## [0.4.7](https://github.com/danielclasen/faderz/compare/faderz-bridge-v0.4.6...faderz-bridge-v0.4.7) (2026-12-08)
 
 
