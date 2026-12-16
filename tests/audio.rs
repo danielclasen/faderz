@@ -638,6 +638,64 @@ async fn the_mix_reaches_the_output_flows_and_the_meters() {
 /// its own, and it follows a solo as an output would: the PFL of ch1,
 /// whose fader is closed, at -3 dB centred, then the source again once
 /// every solo is off.
+/// A set of one is not ready while an enabled output has no writer:
+/// another writer holds out-pgm's flow, so the engine plays the state and
+/// writes out-mm but retries out-pgm's creation, and `/readyz` fails until
+/// that writer is gone and the engine took the flow over.
+#[tokio::test(flavor = "multi_thread", worker_threads = 2)]
+async fn readiness_waits_for_a_writer_on_every_enabled_output() {
+    let domain = domain("held-output");
+    let data = data("held-output");
+    let flows = Flows {
+        ch1: new_id(),
+        ch2: new_id(),
+        ch2b: new_id(),
+        st1: new_id(),
+        pgm: new_id(),
+        mm: new_id(),
+    };
+    let holder = Source::start(&domain.0, &flows.pgm, vec![0.0, 0.0]);
+    let server = start(&data.0, &domain.0, &flows).await;
+    appears(&domain.0, &flows.mm).await;
+    // The engine plays the state once the start's changes are sent and
+    // produced past: without the output term, ready from then on.
+    let audio = server.audio.as_ref().unwrap();
+    let deadline = Instant::now() + Duration::from_secs(10);
+    loop {
+        let (_, last) = audio.sent();
+        if last > 0 && audio.engine().counters().produced.load(Relaxed) > last {
+            break;
+        }
+        assert!(Instant::now() < deadline, "the start's changes produced");
+        tokio::time::sleep(Duration::from_millis(20)).await;
+    }
+    let status = audio.engine().status();
+    assert!(!status.outputs[0].realised, "{:?}", status.outputs[0]);
+    assert!(status.outputs[1].realised, "{:?}", status.outputs[1]);
+    // Every meter period for a second: never ready while held.
+    let until = Instant::now() + Duration::from_secs(1);
+    while Instant::now() < until {
+        assert_eq!(
+            get(server.ops, "/readyz").await.0,
+            503,
+            "ready while out-pgm has no writer"
+        );
+        tokio::time::sleep(Duration::from_millis(40)).await;
+    }
+    drop(holder);
+    // The retry backs off up to 30 s.
+    let deadline = Instant::now() + Duration::from_secs(40);
+    while get(server.ops, "/readyz").await.0 != 200 {
+        assert!(
+            Instant::now() < deadline,
+            "ready once the engine writes out-pgm"
+        );
+        tokio::time::sleep(Duration::from_millis(20)).await;
+    }
+    assert!(audio.engine().status().outputs.iter().all(|o| o.realised));
+    server.stop().await;
+}
+
 #[tokio::test(flavor = "multi_thread", worker_threads = 2)]
 async fn a_solo_reaches_the_monitor_meter() {
     let domain = domain("solo-meter");

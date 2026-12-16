@@ -253,7 +253,8 @@ impl Server {
             .transpose()
             .map_err(|e| e.to_string())?;
         // A set of one is started once its engine plays the state
-        // (Audio::follow), a replica of a set of more with an engine once
+        // (Audio::follow) and writes every enabled output (Audio::meter),
+        // a replica of a set of more with an engine once
         // its contact started (Contact::begin). From then on, and from
         // the start without an engine, it is ready on the replica's terms:
         // joined and caught up and, with an engine, committing its

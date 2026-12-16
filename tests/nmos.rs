@@ -314,6 +314,12 @@ async fn is05_activations_route_the_engine_and_survive_a_restart() {
         tokio::time::sleep(Duration::from_millis(50)).await;
     }
     until("ch2 reads input b", async || input(&server, 1).1 == f.ch2b).await;
+    // A disabled output has no writer and holds readiness no less.
+    until("ready with the only output disabled", async || {
+        request(server.ops, "GET", "/readyz", None).await.0 == 200
+    })
+    .await;
+    assert!(!flow.exists());
 
     // A scheduled activation cancelled before its time never fires, and
     // the state holds it no longer.
