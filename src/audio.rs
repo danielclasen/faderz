@@ -99,9 +99,9 @@ pub struct Audio {
     /// The engine's ramp length, samples.
     ramp: u64,
     ops: Ops,
-    /// Resends asked for or held back; [`Audio::follow`] notes the count
-    /// it resent at, and readiness changes only under this lock.
-    resends_asked: Mutex<u64>,
+    /// The terms of a set of one's readiness; it changes only under this
+    /// lock.
+    ready: Mutex<Ready>,
     resend: Notify,
     /// Each channel's meter gain in the state last applied
     /// ([`mix::meter_taps`]).
@@ -118,6 +118,27 @@ pub struct Audio {
     /// The revision [`Audio::follow`] last sent the engine the changes
     /// of, and the index the last of them applies at ([`Audio::sent`]).
     sent: Mutex<(u64, u64)>,
+}
+
+/// A set of one's `/readyz` term: the engine plays the state and writes
+/// every enabled output.
+#[derive(Default)]
+struct Ready {
+    /// Resends asked for or held back; [`Audio::follow`] notes the count
+    /// it resent at.
+    asked: u64,
+    /// [`Audio::follow`] sent the engine the state, and every resend
+    /// asked for since.
+    plays: bool,
+    /// Every enabled output has its writer, so its flow is written
+    /// ([`Audio::meter`]).
+    writes: bool,
+}
+
+impl Ready {
+    fn publish(&self, ops: &Ops) {
+        ops.set_engine_started(self.plays && self.writes);
+    }
 }
 
 /// What the engine was sent: every coefficient, each input's flow, none
@@ -259,7 +280,7 @@ impl Audio {
             block: 0,
             ramp: 0,
             shape: shape.clone(),
-            resends_asked: Mutex::new(0),
+            ready: Mutex::default(),
             resend: Notify::new(),
             taps: Mutex::new(mix::meter_taps(shape, state)),
             resent: AtomicU64::new(0),
@@ -322,10 +343,11 @@ impl Audio {
     /// Marks a resend pending: `/readyz` fails until one sent after this
     /// is done.
     fn hold(&self) {
-        let mut asked = self.resends_asked.lock().expect("resend lock poisoned");
-        *asked += 1;
+        let mut ready = self.ready.lock().expect("readiness lock poisoned");
+        ready.asked += 1;
+        ready.plays = false;
         self.resend_pending.set(1.0);
-        self.ops.set_engine_started(false);
+        ready.publish(&self.ops);
     }
 
     /// Follows the deltas `replica` applies from `state` at `revision`,
@@ -375,9 +397,10 @@ impl Audio {
         // is held over the check and the store, so a hold() cannot fall
         // between them and be overwritten.
         {
-            let asked = self.resends_asked.lock().expect("resend lock poisoned");
-            if *asked == 0 {
-                self.ops.set_engine_started(true);
+            let mut ready = self.ready.lock().expect("readiness lock poisoned");
+            if ready.asked == 0 {
+                ready.plays = true;
+                ready.publish(&self.ops);
             }
         }
         loop {
@@ -385,7 +408,7 @@ impl Audio {
                 () = replica.applied(revision + 1) => None,
                 () = self.resend.notified() => {
                     sent.clear(&self.engine);
-                    Some(*self.resends_asked.lock().expect("resend lock poisoned"))
+                    Some(self.ready.lock().expect("readiness lock poisoned").asked)
                 }
             };
             let since = Position {
@@ -426,10 +449,11 @@ impl Audio {
                 .await;
             *self.sent.lock().expect("sent lock poisoned") = (revision, last);
             if let Some(n) = resent {
-                let asked = self.resends_asked.lock().expect("resend lock poisoned");
-                if *asked == n {
+                let mut ready = self.ready.lock().expect("readiness lock poisoned");
+                if ready.asked == n {
                     self.resend_pending.set(0.0);
-                    self.ops.set_engine_started(true);
+                    ready.plays = true;
+                    ready.publish(&self.ops);
                 }
             }
         }
@@ -731,9 +755,11 @@ impl Audio {
 
     /// Publishes a meter frame of the engine's meters every meter period,
     /// numbered by the periods since the first; beats the ops heartbeat
-    /// while the RT thread's advances; and asks for a resend
+    /// while the RT thread's advances; asks for a resend
     /// when the engine drops entries as late or reports another
-    /// divergence. Never returns.
+    /// divergence; and, in a set of one, holds readiness back while an
+    /// enabled output has no writer, such as while another writer holds
+    /// its flow and the engine retries the creation. Never returns.
     pub async fn meter(&self, hub: &Hub, replica: &str) {
         let layout = Layout::of(&self.shape);
         let first = Instant::now();
@@ -754,6 +780,15 @@ impl Audio {
                 .lock()
                 .expect("input health lock poisoned")
                 .update(&status.inputs);
+            // A set's readiness is samplez-replica's.
+            if !self.replicated {
+                let writes = status.outputs.iter().all(|o| !o.enabled || o.realised);
+                let mut ready = self.ready.lock().expect("readiness lock poisoned");
+                if ready.writes != writes {
+                    ready.writes = writes;
+                    ready.publish(&self.ops);
+                }
+            }
             let late = dropped(counters);
             // A set's engine is resynced or rebuilt by the replica.
             let act = if self.replicated {

@@ -434,10 +434,14 @@ served and nothing is mixed.
 
 | | `/healthz` | `/readyz` |
 |---|---|---|
-| set of one, `mxl` section | passes once the engine runs | passes once the engine plays the state |
+| set of one, `mxl` section | passes once the engine runs | passes while the engine plays the state and has a writer on the flow of every enabled output |
 | set of one, no `mxl` section | 503 | 503 |
 | set of more, `mxl` section | passes while the engine runs, with or without a core | follows committing, as samplez's readiness describes |
 | set of more, no `mxl` section | 503 | passes once the replica has joined and caught up |
+
+A set of one whose output flow another writer still holds, such as the
+pod it replaces while that one shuts down, fails `/readyz` until the
+engine's retry creates the flow.
 
 A liveness probe on `/healthz` restarts a pod of a set without an `mxl`
 section over and over, so such a set takes none. In a rollout, a new
