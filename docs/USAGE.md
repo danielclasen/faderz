@@ -441,7 +441,9 @@ served and nothing is mixed.
 
 A set of one whose output flow another writer still holds, such as the
 pod it replaces while that one shuts down, fails `/readyz` until the
-engine's retry creates the flow.
+engine's retry creates the flow. A rollout that keeps the old pod until
+the new one is ready therefore never finishes: a set of one rolls with
+the old pod gone first, as a Deployment's `Recreate` strategy does.
 
 A liveness probe on `/healthz` restarts a pod of a set without an `mxl`
 section over and over, so such a set takes none. In a rollout, a new
