@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.7.16](https://github.com/danielclasen/faderz/compare/v0.7.15...v0.7.16) (2026-12-16)
+
+
+### Bug Fixes
+
+* **audio:** hold readiness while an enabled output has no writer ([#243](https://github.com/danielclasen/faderz/issues/243)) ([56f056b](https://github.com/danielclasen/faderz/commit/56f056b12ae52cc3438812a5df313b472ae53001))
+
 ## [0.7.15](https://github.com/danielclasen/faderz/compare/v0.7.14...v0.7.15) (2026-12-09)
 
 
