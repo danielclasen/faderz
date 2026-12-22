@@ -527,8 +527,8 @@ fn default_data_dir() -> PathBuf {
     PathBuf::from("/var/lib/faderz")
 }
 
-/// The role value `auth.oidc.operatorRole` takes when the file, the flags
-/// and the environment leave it out.
+/// The one role `auth.oidc.operatorRole` lists when the file, the flags and
+/// the environment leave it out.
 pub const DEFAULT_OPERATOR_ROLE: &str = "faderz-operator";
 
 /// How a [`Setting`]'s value is written at its path.
@@ -612,18 +612,20 @@ pub const SETTINGS: &[Setting] = &[
         kind: Kind::List,
         help: "scopes requested besides openid, comma- or space-separated",
     },
-    text(
-        "--oidc-operator-role",
-        "FADERZ_OIDC_OPERATOR_ROLE",
-        &["auth", "oidc", "operatorRole"],
-        "the claim value granting operator; default faderz-operator",
-    ),
-    text(
-        "--oidc-viewer-role",
-        "FADERZ_OIDC_VIEWER_ROLE",
-        &["auth", "oidc", "viewerRole"],
-        "when set, required to sign in as viewer",
-    ),
+    Setting {
+        flag: "--oidc-operator-role",
+        env: "FADERZ_OIDC_OPERATOR_ROLE",
+        path: &["auth", "oidc", "operatorRole"],
+        kind: Kind::List,
+        help: "claim values granting operator, comma- or space-separated; default faderz-operator",
+    },
+    Setting {
+        flag: "--oidc-viewer-role",
+        env: "FADERZ_OIDC_VIEWER_ROLE",
+        path: &["auth", "oidc", "viewerRole"],
+        kind: Kind::List,
+        help: "claim values granting viewer, comma- or space-separated; default none, operators only",
+    },
     Setting {
         flag: "--oidc-allowed-clients",
         env: "FADERZ_OIDC_ALLOWED_CLIENTS",
@@ -864,7 +866,7 @@ pub fn apply(
         .filter(|_| oidc_mode)
     {
         oidc.entry("operatorRole")
-            .or_insert_with(|| json!(DEFAULT_OPERATOR_ROLE));
+            .or_insert_with(|| json!([DEFAULT_OPERATOR_ROLE]));
     }
     Ok(())
 }

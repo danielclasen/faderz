@@ -359,7 +359,7 @@ fn oidc_settings_come_from_file_flags_or_environment() {
     .to_string();
     let env = |k: &str| match k {
         "FADERZ_OIDC_CLIENT_ID" => Some("from-env".to_owned()),
-        "FADERZ_OIDC_VIEWER_ROLE" => Some("faderz-viewer".to_owned()),
+        "FADERZ_OIDC_VIEWER_ROLE" => Some("faderz-viewer, org-b-viewer".to_owned()),
         "FADERZ_OIDC_SESSION_KEY_FILE" => Some("/run/secrets/key".to_owned()),
         "FADERZ_OIDC_AUDIENCE" => Some(String::new()),
         _ => None,
@@ -372,13 +372,13 @@ fn oidc_settings_come_from_file_flags_or_environment() {
     assert_eq!(o.public_url, "https://faderz.example");
     assert_eq!(o.scopes, ["profile", "groups"]);
     assert_eq!(o.role_claim, "roles", "the file where nothing else sets it");
-    assert_eq!(o.viewer_role.as_deref(), Some("faderz-viewer"));
+    assert_eq!(o.viewer_role, ["faderz-viewer", "org-b-viewer"]);
     assert_eq!(o.audience, None, "an empty variable is unset");
     assert_eq!(
         o.session_key.unwrap().file,
         PathBuf::from("/run/secrets/key")
     );
-    assert_eq!(o.operator_role, DEFAULT_OPERATOR_ROLE);
+    assert_eq!(o.operator_role, [DEFAULT_OPERATOR_ROLE]);
 
     let flags = [
         ("--auth-mode", "oidc"),
@@ -419,7 +419,7 @@ fn the_operator_role_defaults_in_oidc_mode_only() {
         .to_string()
     };
     let (c, _, _) = Config::parse(&config("oidc"), || unreachable!()).unwrap();
-    assert_eq!(c.auth.oidc.unwrap().operator_role, DEFAULT_OPERATOR_ROLE);
+    assert_eq!(c.auth.oidc.unwrap().operator_role, [DEFAULT_OPERATOR_ROLE]);
     let e = Config::parse(&config("token"), || unreachable!())
         .unwrap_err()
         .to_string();
