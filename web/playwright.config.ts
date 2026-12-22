@@ -126,13 +126,15 @@ export default defineConfig({
         ]
       : []),
     {
-      command: `npm run dev -- --host 0.0.0.0 --port ${PORT} --strictPort`,
+      // Two dev servers of one project run side by side, which Vite
+      // refuses without --bypass-lock.
+      command: `npm run dev -- --host 0.0.0.0 --port ${PORT} --strictPort --bypass-lock`,
       url: `http://127.0.0.1:${PORT}/`,
       reuseExistingServer: false,
       env: { FADERZ_MOCK_AUTOMATION: '0', ...(BACKEND ? { FADERZ_BACKEND: BACKEND_URL } : {}) },
     },
     {
-      command: `npm run dev -- --host 127.0.0.1 --port ${TLS_PORT} --strictPort`,
+      command: `npm run dev -- --host 127.0.0.1 --port ${TLS_PORT} --strictPort --bypass-lock`,
       url: `https://127.0.0.1:${TLS_PORT}/`,
       ignoreHTTPSErrors: true,
       reuseExistingServer: false,
