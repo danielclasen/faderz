@@ -1,6 +1,8 @@
 // @vitest-environment happy-dom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { flushSync, mount, unmount } from 'svelte';
 import { hold } from '../../src/lib/hold';
+import HoldKey from './HoldKey.svelte';
 
 function key() {
   const node = document.createElement('button');
@@ -21,7 +23,7 @@ describe('hold', () => {
     hold(n, { ms: 0, fire });
     down(n);
     expect(fire).toHaveBeenCalledTimes(1);
-    expect(n.classList.contains('arming')).toBe(false);
+    expect(n.hasAttribute('data-arming')).toBe(false);
     up(n);
     n.dispatchEvent(new KeyboardEvent('keydown', { key: ' ' }));
     expect(fire).toHaveBeenCalledTimes(2);
@@ -34,7 +36,7 @@ describe('hold', () => {
     const n = key();
     hold(n, { ms: 500, fire });
     down(n);
-    expect(n.classList.contains('arming')).toBe(true);
+    expect(n.hasAttribute('data-arming')).toBe(true);
     vi.advanceTimersByTime(499);
     up(n);
     vi.advanceTimersByTime(10);
@@ -42,7 +44,7 @@ describe('hold', () => {
     down(n);
     vi.advanceTimersByTime(500);
     expect(fire).toHaveBeenCalledTimes(1);
-    expect(n.classList.contains('arming')).toBe(false);
+    expect(n.hasAttribute('data-arming')).toBe(false);
   });
 
   it('fires what was given when the press started, whatever an update gives during the hold', () => {
@@ -55,5 +57,21 @@ describe('hold', () => {
     vi.advanceTimersByTime(500);
     expect(first).toHaveBeenCalledTimes(1);
     expect(second).not.toHaveBeenCalled();
+  });
+
+  it('keeps the mark when the class of the key changes during the hold', () => {
+    const target = document.createElement('div');
+    document.body.append(target);
+    const c = mount(HoldKey, { target });
+    flushSync();
+    const n = target.querySelector('button')!;
+    n.setPointerCapture = () => {};
+    down(n);
+    c.flip();
+    flushSync();
+    expect(n.classList.contains('on')).toBe(true);
+    expect(n.hasAttribute('data-arming')).toBe(true);
+    unmount(c);
+    target.remove();
   });
 });

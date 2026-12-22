@@ -580,7 +580,7 @@
     transform: scaleX(0);
     transform-origin: left;
   }
-  .routes :global(.chip.arming)::after {
+  .routes :global(.chip[data-arming])::after {
     transform: scaleX(1);
     transition: transform var(--hold) linear;
   }

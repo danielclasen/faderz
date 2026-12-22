@@ -108,7 +108,7 @@
     transform: scaleX(0);
     transform-origin: left;
   }
-  .bypass:global(.arming)::after {
+  .bypass:global([data-arming])::after {
     transform: scaleX(1);
     transition: transform var(--hold) linear;
   }

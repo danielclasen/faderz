@@ -675,7 +675,7 @@
     transform: scaleX(0);
     transform-origin: left;
   }
-  .preset:global(.arming)::after {
+  .preset:global([data-arming])::after {
     transform: scaleX(1);
     transition: transform var(--hold) linear;
   }
