@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.4.11](https://github.com/danielclasen/faderz/compare/faderz-bridge-v0.4.10...faderz-bridge-v0.4.11) (2026-12-22)
+
+
+### Bug Fixes
+
+* **deps:** update bridge rust crates ([#262](https://github.com/danielclasen/faderz/issues/262)) ([06096a9](https://github.com/danielclasen/faderz/commit/06096a9a02d865e937a313fda1ef27c723d1acae))
+* **deps:** update debian docker tag to trixie-20261123-slim ([#264](https://github.com/danielclasen/faderz/issues/264)) ([5228583](https://github.com/danielclasen/faderz/commit/5228583c4617ca34c26e89c8cd680812e00339a3))
+* **deps:** update ghcr.io/danielclasen/samplez-builder:latest docker digest to c44273b ([#268](https://github.com/danielclasen/faderz/issues/268)) ([7ac46d1](https://github.com/danielclasen/faderz/commit/7ac46d1a5524a8f35c83b0e905e54f21f4798503))
+* **deps:** update ghcr.io/danielclasen/samplez-builder:latest docker digest to d7133a4 ([#261](https://github.com/danielclasen/faderz/issues/261)) ([197f42c](https://github.com/danielclasen/faderz/commit/197f42c35ab8cca3c88bc061e3d6fa8390160835))
+
 ## [0.4.10](https://github.com/danielclasen/faderz/compare/faderz-bridge-v0.4.9...faderz-bridge-v0.4.10) (2026-12-22)
 
 
