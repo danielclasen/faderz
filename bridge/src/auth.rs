@@ -103,8 +103,10 @@ impl std::fmt::Display for Failure {
 }
 
 pub fn client() -> Result<reqwest::Client, String> {
+    let mut tls = crate::bridge::tls();
+    tls.alpn_protocols = vec![b"http/1.1".to_vec()];
     reqwest::Client::builder()
-        .use_rustls_tls()
+        .tls_backend_preconfigured(tls)
         .timeout(Duration::from_secs(10))
         .build()
         .map_err(|e| e.to_string())
