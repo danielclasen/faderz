@@ -156,6 +156,28 @@
       "enabled": false
     },
     {
+      "description": "samplez pins these crates exactly and cargo resolves one version of each, so a pin here moves only with a samplez tag that moves it, in the samplez PR. Keep the list to what samplez pins with =",
+      "matchManagers": [
+        "cargo"
+      ],
+      "matchFileNames": [
+        "Cargo.toml"
+      ],
+      "matchPackageNames": [
+        "axum",
+        "futures-util",
+        "libc",
+        "openraft",
+        "rcgen",
+        "serde",
+        "serde_json",
+        "tokio",
+        "tracing",
+        "xxhash-rust"
+      ],
+      "enabled": false
+    },
+    {
       "description": "Shipped in the console bundle (THIRD-PARTY-WEB.txt), so fix(deps) releases it",
       "matchManagers": [
         "npm"
