@@ -13,7 +13,7 @@ COPY web ./
 RUN npm run build && node build/check-licenses.mjs
 
 # cargo-about in a stage of its own, so that it builds while faderz does.
-FROM ghcr.io/danielclasen/samplez-builder:latest@sha256:f3856ad8d8e1dbb7124d035f31e9564a52e7d5f9f5950891419fbd58cc538fdc AS about
+FROM ghcr.io/danielclasen/samplez-builder:latest@sha256:3f6b6083580e3905c1314219e42f304cfcaed142a69ec21ce4ec671a50bb5747 AS about
 # crates.io downloads over HTTP/2 fail with "Error in the HTTP2 framing
 # layer" on the CI runners now and then; HTTP/1.1 with more retries does not.
 ENV CARGO_HTTP_MULTIPLEXING=false CARGO_NET_RETRY=10
@@ -31,7 +31,7 @@ RUN --mount=type=cache,id=cargo-about-registry,target=/usr/local/cargo/registry 
       "cargo-about@${CARGO_ABOUT_VERSION}" \
  && /opt/cargo-about/bin/cargo-about --version
 
-FROM ghcr.io/danielclasen/samplez-builder:latest@sha256:f3856ad8d8e1dbb7124d035f31e9564a52e7d5f9f5950891419fbd58cc538fdc AS build
+FROM ghcr.io/danielclasen/samplez-builder:latest@sha256:3f6b6083580e3905c1314219e42f304cfcaed142a69ec21ce4ec671a50bb5747 AS build
 # crates.io downloads over HTTP/2 fail with "Error in the HTTP2 framing
 # layer" on the CI runners now and then; HTTP/1.1 with more retries does not.
 ENV CARGO_HTTP_MULTIPLEXING=false CARGO_NET_RETRY=10

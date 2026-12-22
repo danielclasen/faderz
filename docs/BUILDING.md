@@ -34,7 +34,7 @@ mkdir -p .cargo-registry .cargo-git
 docker run --rm --user "$(id -u):$(id -g)" -e CARGO_INCREMENTAL=0 \
   -v "$PWD:/w" -v "$PWD/.cargo-registry:/usr/local/cargo/registry" \
   -v "$PWD/.cargo-git:/usr/local/cargo/git" -w /w \
-  ghcr.io/danielclasen/samplez-builder:latest@sha256:f3856ad8d8e1dbb7124d035f31e9564a52e7d5f9f5950891419fbd58cc538fdc \
+  ghcr.io/danielclasen/samplez-builder:latest@sha256:3f6b6083580e3905c1314219e42f304cfcaed142a69ec21ce4ec671a50bb5747 \
   bash -euo pipefail -c '
     cargo fmt --all --check
     cargo clippy --all-targets --locked -- -D warnings
