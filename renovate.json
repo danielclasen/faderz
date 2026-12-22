@@ -334,6 +334,12 @@
       "groupName": "samplez builder",
       "semanticCommitType": "fix",
       "semanticCommitScope": "deps"
+    },
+    {
+      "description": "svelte-check takes TypeScript 7 only through an experimental content mapper whose results can differ, so TypeScript stays at 6 until that support is stable.",
+      "matchManagers": ["npm"],
+      "matchPackageNames": ["typescript"],
+      "allowedVersions": "<7"
     }
   ]
 }
