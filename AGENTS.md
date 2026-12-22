@@ -134,8 +134,8 @@ The release that takes samplez v0.28.0 runs at
 `DERIVATION_VERSION` 13: samplez's product state and snapshots carry
 the depth changes a mask crossfade reads, which faderz's state and
 derivation do not touch. Its roll is a hand-over. samplez v0.28.2,
-v0.28.3, v0.28.4 and v0.29.0 change none of the three, so the releases
-that take them roll replica by replica.
+v0.28.3, v0.28.4, v0.29.0 and v0.30.0 change none of the three, so the
+releases that take them roll replica by replica.
 
 The release that orders selections through the log runs at
 `DERIVATION_VERSION` 14 (from 13): the log carries `select` and
