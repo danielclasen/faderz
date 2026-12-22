@@ -37,7 +37,7 @@ tracing = "=0.1.45"
 tracing-subscriber = { version = "=0.3.24", default-features = false, features = ["fmt", "std"] }
 
 [dev-dependencies]
-rcgen = { version = "=0.14.10", default-features = false, features = ["pem", "crypto", "ring"] }
+rcgen = { version = "=0.14.12", default-features = false, features = ["pem", "crypto", "ring"] }
 axum = { version = "=0.8.9", default-features = false, features = ["form", "http1", "json", "tokio"] }
 ring = "=0.17.14"
 libc = "=0.2.191"
