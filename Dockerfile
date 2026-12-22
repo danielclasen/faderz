@@ -1,7 +1,7 @@
 # The faderz image: the binary with the web UI built into it, and the
 # licences of everything shipped: the Rust crates (THIRD-PARTY.txt) and
 # the npm packages and fonts of the UI (THIRD-PARTY-WEB.txt).
-FROM node:22.22.3-trixie-slim@sha256:8cd0ffd483b64585c6d135364bea5f937ff40cd3da431789af011f9ee8d55af0 AS web
+FROM node:22.24.0-trixie-slim@sha256:45721e27b64d8e502e2f73c1662ecc4ec1e21da6c750402cbff7b508b4e42298 AS web
 
 WORKDIR /src/web
 COPY web/package.json web/package-lock.json ./
