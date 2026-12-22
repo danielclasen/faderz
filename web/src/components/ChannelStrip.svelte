@@ -224,7 +224,7 @@
   <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_noninteractive_element_interactions -->
   <div class="routes" role="group" aria-label={`${channel.name} bus assignment`} onclick={() => coarse.current && onselect(channel.id, 'assign')}>
     {#each mixer.shape!.buses as bus (bus.id)}
-      {@const path = pointer('channels', channel.id, 'routes', bus.id)}
+      {const path = $derived(pointer('channels', channel.id, 'routes', bus.id))}
       <button {@attach pendingWrite(mixer, path)}
         class="chip"
         tabindex="-1"

@@ -60,9 +60,9 @@
               <tr>
                 <th scope="row"><span class="num idx">{i + 1}</span>{ch.name}</th>
                 {#each shape.auxes as aux (aux.id)}
-                  {@const on = mixer.value<boolean>(sendPath(ch.id, aux.id, 'on'))}
-                  {@const pre = mixer.value<boolean>(sendPath(ch.id, aux.id, 'pre'))}
-                  {@const lvl = mixer.value<number>(sendPath(ch.id, aux.id, 'level'))}
+                  {const on = $derived(mixer.value<boolean>(sendPath(ch.id, aux.id, 'on')))}
+                  {const pre = $derived(mixer.value<boolean>(sendPath(ch.id, aux.id, 'pre')))}
+                  {const lvl = $derived(mixer.value<number>(sendPath(ch.id, aux.id, 'level')))}
                   <td class:off={!on}>
                     <div class="send">
                       <button {@attach pendingWrite(mixer, sendPath(ch.id, aux.id, 'on'))} class="key" aria-disabled={mixer.locked} aria-pressed={on} aria-label={`${ch.name} send to ${aux.name}`} onclick={() => mixer.set(sendPath(ch.id, aux.id, 'on'), !on)}>ON</button>

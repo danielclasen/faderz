@@ -80,8 +80,8 @@
 </script>
 
 {#snippet row(r: { name: string; info: ReturnType<typeof counterInfo>; value: number })}
-  {@const rise = seen.rises[r.name] ?? 0}
-  {@const warn = seen.warnings.includes(r.name)}
+  {const rise = $derived(seen.rises[r.name] ?? 0)}
+  {const warn = $derived(seen.warnings.includes(r.name))}
   <div class="c" class:nz={warn} data-counter={r.name}>
     <!-- The label and its (i) are one button: the whole name is the target. -->
     <button

@@ -58,7 +58,7 @@
       </div>
     {/each}
     {#each consoles as c (c.id)}
-      {@const held = heldBy(c.handle)}
+      {const held = $derived(heldBy(c.handle))}
       <div class="row" data-testid="console">
         <b>{c.name}</b>
         <span

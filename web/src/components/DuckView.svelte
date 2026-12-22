@@ -176,11 +176,11 @@
           <tr class="names">
             <th></th>
             {#each shown as g (g.id)}
-              {@const d = mixer.state!.ducks[g.id]!}
-              {@const reach = duckReach(shape, d)}
-              {@const key = keys[g.id] ?? null}
-              {@const keysText = `key: ${reach.triggers} (${reach.tap})`}
-              {@const ducksText = `ducks: ${reach.targets} on ${reach.into}`}
+              {const d = $derived(mixer.state!.ducks[g.id]!)}
+              {const reach = $derived(duckReach(shape, d))}
+              {const key = $derived(keys[g.id] ?? null)}
+              {const keysText = $derived(`key: ${reach.triggers} (${reach.tap})`)}
+              {const ducksText = $derived(`ducks: ${reach.targets} on ${reach.into}`)}
               <th colspan={CELLS} scope="colgroup" class="group">
                 <div class="gtop">
                   <span class="gname">{g.name}</span>
@@ -217,7 +217,7 @@
               >
             </th>
             {#each shown as g (g.id)}
-              {@const d = mixer.state!.ducks[g.id]!}
+              {const d = $derived(mixer.state!.ducks[g.id]!)}
               <td colspan={CELLS} class="first">
                 <div class="settings" role="group" aria-label={`${g.name} detector`}>
                   <DuckModes id={g.id} name={g.name} />
@@ -256,7 +256,7 @@
                   {/each}
                   <div class="presets" role="group" aria-label={`${g.name} presets`}>
                     {#each PRESETS as p (p.key)}
-                      {@const on = armed === `${g.id}:${p.key}`}
+                      {const on = $derived(armed === `${g.id}:${p.key}`)}
                       <button
                         class="key preset"
                         class:armed={on}
@@ -290,7 +290,7 @@
               <td colspan={CELLS} class="first">
                 <div class="dests" role="group" aria-label={`${g.name} destinations`}>
                   {#each destinations as e (e.id)}
-                    {@const path = duckPath(g.id, 'destinations', e.id)}
+                    {const path = $derived(duckPath(g.id, 'destinations', e.id))}
                     <button {@attach pendingWrite(mixer, path)} class="key" aria-disabled={mixer.locked} aria-pressed={flag(path)} aria-label={`${g.name} lowers its targets in ${e.name}`} title={e.name} onclick={() => mixer.set(path, !flag(path))}>{e.name}</button>
                   {/each}
                 </div>
@@ -303,9 +303,9 @@
             <tr>
               <th scope="row"><span class="num idx">{r + 1}</span>{ch.name}</th>
               {#each shown as g, gi (g.id)}
-                {@const m = mixer.state!.ducks[g.id]!.channels[ch.id]!}
-                {@const trig = refusals.get(g.id)?.get(ch.id)?.trigger ?? null}
-                {@const tgt = refusals.get(g.id)?.get(ch.id)?.target ?? null}
+                {const m = $derived(mixer.state!.ducks[g.id]!.channels[ch.id]!)}
+                {const trig = $derived(refusals.get(g.id)?.get(ch.id)?.trigger ?? null)}
+                {const tgt = $derived(refusals.get(g.id)?.get(ch.id)?.target ?? null)}
                 <td class="first" data-cell={`${r}-${gi * CELLS}`}>
                   <button
                     {@attach pendingWrite(mixer, duckPath(g.id, 'channels', ch.id, 'trigger'))}

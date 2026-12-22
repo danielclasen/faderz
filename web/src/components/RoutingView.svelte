@@ -48,8 +48,8 @@
       <thead><tr><th>Output</th><th>Carries</th><th>Layout</th></tr></thead>
       <tbody>
         {#each shape.outputs as o (o.id)}
-          {@const src = [...shape.buses, ...shape.auxes, ...shape.mixMinus, ...shape.monitorOutputs].find((e) => e.id === o.source)}
-          {@const direct = shape.channels.find((c) => c.id === o.source)}
+          {const src = $derived([...shape.buses, ...shape.auxes, ...shape.mixMinus, ...shape.monitorOutputs].find((e) => e.id === o.source))}
+          {const direct = $derived(shape.channels.find((c) => c.id === o.source))}
           <tr>
             <td>{o.name}</td>
             <td>{#if direct}{direct.name} direct out, {TAP_LABEL[mixer.state!.channels[direct.id]!.directOut.tap]}{:else}{src?.name ?? o.source}{/if}</td>

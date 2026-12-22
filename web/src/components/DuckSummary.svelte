@@ -50,11 +50,11 @@
 
 <div class="summary" role="group" aria-label="Ducking now" data-testid="duck-summary">
   {#each groups as g, i (g.id)}
-    {@const d = mixer.state!.ducks[g.id]!}
-    {@const reach = duckReach(shape, d)}
-    {@const depth = deepestDepth(d)}
-    {@const gr = depth * (envelopes[i] ?? 0)}
-    {@const text = `${g.name}. key: ${reach.triggers} (${reach.tap}). ducks: ${reach.targets} on ${reach.into}`}
+    {const d = $derived(mixer.state!.ducks[g.id]!)}
+    {const reach = $derived(duckReach(shape, d))}
+    {const depth = $derived(deepestDepth(d))}
+    {const gr = $derived(depth * (envelopes[i] ?? 0))}
+    {const text = $derived(`${g.name}. key: ${reach.triggers} (${reach.tap}). ducks: ${reach.targets} on ${reach.into}`)}
     <!-- One tab stop per group, named by the group: its tip, the description
          while it shows, carries the whole of a name, triggers, targets or
          outputs cut off and the readings when it took focus or the pointer. -->
