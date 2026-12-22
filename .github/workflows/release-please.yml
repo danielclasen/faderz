@@ -86,7 +86,7 @@ jobs:
           echo "pr=$pr" >> "$GITHUB_OUTPUT"
       - id: release
         if: steps.pending.outputs.pr != ''
-        uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5.0.0
+        uses: googleapis/release-please-action@27f1e904f8f8f51ba798e71484ab92895a74d0dc # v5.0.4
         with:
           token: ${{ secrets.RELEASE_PLEASE_TOKEN || github.token }}
           config-file: release-please-config.json
@@ -111,7 +111,7 @@ jobs:
       pull-requests: write
       issues: write
     steps:
-      - uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5.0.0
+      - uses: googleapis/release-please-action@27f1e904f8f8f51ba798e71484ab92895a74d0dc # v5.0.4
         with:
           token: ${{ secrets.RELEASE_PLEASE_TOKEN || github.token }}
           config-file: release-please-config.json
@@ -199,7 +199,7 @@ jobs:
         run: |
           test "$(git rev-parse HEAD)" = "$SHA"
           grep -qx "version = \"$VERSION\"" Cargo.toml
-      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: faderz-image
           run-id: ${{ needs.plan.outputs.run_id }}
@@ -300,7 +300,7 @@ jobs:
         run: |
           test "$(git rev-parse HEAD)" = "$SHA"
           grep -qx "version = \"$VERSION\"" bridge/Cargo.toml
-      - uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: faderz-bridge-image
           run-id: ${{ needs.plan.outputs.run_id }}
