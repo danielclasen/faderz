@@ -65,22 +65,32 @@ pub fn with_session(endpoint: &str, session: &str) -> String {
     format!("{endpoint}{sep}session={session}")
 }
 
-fn tls() -> Arc<rustls::ClientConfig> {
+/// The TLS configuration of every connection: ring, and the system's CA
+/// certificates, if it has any.
+///
+/// rustls deprecates ring's provider for its missing post-quantum key
+/// exchange; its other one, aws-lc, is a C library to build.
+#[allow(deprecated)]
+pub(crate) fn tls() -> rustls::ClientConfig {
     let mut roots = rustls::RootCertStore::empty();
     let found = rustls_native_certs::load_native_certs();
     for e in &found.errors {
         tracing::warn!("loading the system's CA certificates: {e}");
     }
-    let (added, _) = roots.add_parsable_certificates(found.certs);
+    let (added, ignored) = roots.add_parsable_certificates(found.certs);
+    if ignored > 0 {
+        tracing::warn!(
+            added,
+            ignored,
+            "CA certificates of the system are not valid"
+        );
+    }
     tracing::debug!(added, "CA certificates");
-    let config = rustls::ClientConfig::builder_with_provider(Arc::new(
-        rustls::crypto::ring::default_provider(),
-    ))
-    .with_safe_default_protocol_versions()
-    .expect("the ring provider supports the default versions")
-    .with_root_certificates(roots)
-    .with_no_client_auth();
-    Arc::new(config)
+    rustls::ClientConfig::builder_with_provider(Arc::new(rustls::crypto::ring::default_provider()))
+        .with_safe_default_protocol_versions()
+        .expect("the ring provider supports the default versions")
+        .with_root_certificates(roots)
+        .with_no_client_auth()
 }
 
 /// One WebSocket connection: forwards what arrives, sends what the engine
@@ -177,7 +187,7 @@ pub async fn run(options: Options, ports: Vec<Port>, shutdown: impl Future<Outpu
     let mut surface = Surface::new(options.units, options.master)
         .with_keys(options.keys)
         .with_clock(options.clock_offset);
-    let tls = tls();
+    let tls = Arc::new(tls());
     let (net_tx, mut net_rx) = unbounded_channel::<Net>();
     let mut links: HashMap<LinkId, UnboundedSender<String>> = HashMap::new();
     let (midi_tx, mut midi_rx) = unbounded_channel::<(usize, Vec<u8>)>();
