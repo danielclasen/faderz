@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.8.0](https://github.com/danielclasen/faderz/compare/v0.7.16...v0.8.0) (2026-12-22)
+
+
+### ⚠ BREAKING CHANGES
+
+* **config:** an unset auth.oidc.viewerRole admits operators only instead of every signed-in user as a viewer; set viewerRole to keep viewers, and rotate sessionKey so viewer sessions from before the upgrade end.
+
+### Features
+
+* **config:** take samplez 0.29.0 and lists of OIDC roles ([#250](https://github.com/danielclasen/faderz/issues/250)) ([ce05c63](https://github.com/danielclasen/faderz/commit/ce05c63972f097efa16ebbd9bf665bacd4d0d68e))
+
+
+### Bug Fixes
+
+* **deps:** update ghcr.io/danielclasen/samplez-builder:latest docker digest to f3856ad ([#248](https://github.com/danielclasen/faderz/issues/248)) ([989bbc4](https://github.com/danielclasen/faderz/commit/989bbc4a9017267f8b2a3037d6df9303a5e1edd9))
+
 ## [0.7.16](https://github.com/danielclasen/faderz/compare/v0.7.15...v0.7.16) (2026-12-16)
 
 
