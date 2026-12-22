@@ -63,7 +63,7 @@
                   {const on = $derived(mixer.value<boolean>(sendPath(ch.id, aux.id, 'on')))}
                   {const pre = $derived(mixer.value<boolean>(sendPath(ch.id, aux.id, 'pre')))}
                   {const lvl = $derived(mixer.value<number>(sendPath(ch.id, aux.id, 'level')))}
-                  <td class:off={!on}>
+                  <td class={{ off: !on }}>
                     <div class="send">
                       <button {@attach pendingWrite(mixer, sendPath(ch.id, aux.id, 'on'))} class="key" aria-disabled={mixer.locked} aria-pressed={on} aria-label={`${ch.name} send to ${aux.name}`} onclick={() => mixer.set(sendPath(ch.id, aux.id, 'on'), !on)}>ON</button>
                       <Slider

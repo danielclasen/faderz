@@ -47,11 +47,11 @@
   const summary = $derived(summaryFits(bandWidth, (shape.ducks ?? []).length, coarse.current, narrow.current));
 </script>
 
-<div class="masters" class:open {id} tabindex="-1" role="region" aria-label="Masters" data-testid="masters" bind:this={root}>
+<div class={['masters', { open }]} {id} tabindex="-1" role="region" aria-label="Masters" data-testid="masters" bind:this={root}>
   <!-- A band of fixed tiles over the masters: first in view where the
        masters lie over the strips, and taking height, never width, beside them. -->
   {#if (shape.ducks ?? []).length > 0}
-    <div class="ducks" class:summary role="group" aria-label="Duck groups" bind:clientWidth={bandWidth}>
+    <div class={['ducks', { summary }]} role="group" aria-label="Duck groups" bind:clientWidth={bandWidth}>
       {#each shape.ducks ?? [] as duck, i (duck.id)}
         <DuckTile {duck} shortcut={i + 1} />
       {/each}

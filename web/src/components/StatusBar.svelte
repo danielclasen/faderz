@@ -82,7 +82,7 @@
 {#snippet row(r: { name: string; info: ReturnType<typeof counterInfo>; value: number })}
   {const rise = $derived(seen.rises[r.name] ?? 0)}
   {const warn = $derived(seen.warnings.includes(r.name))}
-  <div class="c" class:nz={warn} data-counter={r.name}>
+  <div class={['c', { nz: warn }]} data-counter={r.name}>
     <!-- The label and its (i) are one button: the whole name is the target. -->
     <button
       class="what"
@@ -112,8 +112,7 @@
   <div class="engine-wrap">
     <button
       bind:this={button}
-      class="engine"
-      class:warn={faults.length > 0}
+      class={['engine', { warn: faults.length > 0 }]}
       aria-expanded={open}
       aria-controls="engine-counters"
       onclick={() => (open = !open)}

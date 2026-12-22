@@ -62,7 +62,7 @@
 <div class="num value">
   <input
     bind:this={input}
-    class:infinity
+    class={{ infinity }}
     type="text"
     tabindex="-1"
     disabled={mixer.locked}

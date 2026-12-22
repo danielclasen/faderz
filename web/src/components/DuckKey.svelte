@@ -66,11 +66,7 @@
 
 <button
   {@attach pendingWrite(mixer, [modePath, holdPath])}
-  class="key duck"
-  class:pill
-  class:on={hold || mode === 'on'}
-  class:latched={mode === 'on'}
-  class:bypass={mode === 'off' && !hold}
+  class={['key duck', { pill, on: hold || mode === 'on', latched: mode === 'on', bypass: mode === 'off' && !hold }]}
   aria-disabled={mixer.locked}
   aria-pressed={hold || mode === 'on'}
   aria-label={`${name} duck${mode === 'on' ? ', latched' : ''}${mode === 'off' ? ', bypassed' : ''}${hold ? `, held by ${mixer.ownerLabel(holder)}` : ''}${shortcut ? `, Shift+D+${shortcut}` : ''}`}

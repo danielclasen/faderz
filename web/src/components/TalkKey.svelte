@@ -168,9 +168,7 @@
     {#each channels as c (c.id)}<option value={c.id}>{c.name}</option>{/each}
   </select>
   <button
-    class="key"
-    class:on={active}
-    class:latched
+    class={['key', { on: active, latched }]}
     aria-disabled={(frozen && !active && !latched) || source === null}
     aria-pressed={active}
     aria-label={`${name} talk${latched ? ', latched' : ''}`}

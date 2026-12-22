@@ -167,7 +167,7 @@
       </label>
     {/if}
     <div class="wrap">
-      <table aria-label="Duck groups" class:phone={phone.current}>
+      <table aria-label="Duck groups" class={{ phone: phone.current }}>
         <colgroup>
           <col class="channel" />
           {#each shown as g (g.id)}<col class="sw" /><col class="sw" /><col class="depth" />{/each}
@@ -184,7 +184,7 @@
               <th colspan={CELLS} scope="colgroup" class="group">
                 <div class="gtop">
                   <span class="gname">{g.name}</span>
-                  <span class="lamp fixed" class:lit={forced(d)} class:bypass={d.mode === 'off' && !d.hold} data-testid={`duck-view-lamp-${g.id}`}>{fit(lampText(d), LAMP_WIDTH)}</span>
+                  <span class={['lamp fixed', { lit: forced(d), bypass: d.mode === 'off' && !d.hold }]} data-testid={`duck-view-lamp-${g.id}`}>{fit(lampText(d), LAMP_WIDTH)}</span>
                 </div>
                 <!-- What keys the group, what it lowers where, and why it keys
                      now; one line each, cut off with the whole in the tip. -->
@@ -258,8 +258,7 @@
                     {#each PRESETS as p (p.key)}
                       {const on = $derived(armed === `${g.id}:${p.key}`)}
                       <button
-                        class="key preset"
-                        class:armed={on}
+                        class={['key preset', { armed: on }]}
                         aria-disabled={mixer.locked}
                         aria-label={on ? `Confirm ${g.name} preset ${p.label}` : `${g.name} preset ${p.label}, press twice or hold`}
                         title={on ? 'Press again to apply' : `Preset ${p.label}: press twice or hold to apply`}
@@ -338,7 +337,7 @@
                     onkeydown={(e) => move(e, r, gi * CELLS + 1)}><span aria-hidden="true">{m.target ? 'DK' : ''}</span></button
                   >
                 </td>
-                <td class="depth" class:off={!m.target} data-cell={`${r}-${gi * CELLS + 2}`}>
+                <td class={['depth', { off: !m.target }]} data-cell={`${r}-${gi * CELLS + 2}`}>
                   <NumberEntry
                     path={duckPath(g.id, 'channels', ch.id, 'depth')}
                     label={`${ch.name} depth under ${g.name}`}

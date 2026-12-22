@@ -63,7 +63,7 @@
 
 </script>
 
-<div class="param" class:foreign>
+<div class={['param', { foreign }]}>
   <span class="label" id={id}>{label}</span>
   <Slider
     {path}

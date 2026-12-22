@@ -102,11 +102,11 @@
     </div>
     <ol bind:this={list}>
       {#each scenes as s, i (s.id)}
-        <li class:recalled={current === s.id} class:next={next === s.id} data-scene={s.id}>
+        <li class={{ recalled: current === s.id, next: next === s.id }} data-scene={s.id}>
           <span class="num idx">{i + 1}</span>
           <button class="pick" onclick={() => (next = next === s.id ? null : s.id)} aria-pressed={next === s.id} aria-label={`Pick ${s.name} for recall`}>
             <span class="name">{s.name}</span>
-            <span class="tag" class:shown={current === s.id}>CURRENT</span>
+            <span class={['tag', { shown: current === s.id }]}>CURRENT</span>
           </button>
           <span class="num when">{time(s.storedAt)}</span>
           {#if confirmStore === s.id}

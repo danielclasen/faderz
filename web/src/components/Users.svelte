@@ -48,9 +48,9 @@
 
 <div class="users">
   <button class="key users-key" aria-label={`Users ${count}${downText}`} aria-expanded={open} aria-controls="users-panel" onclick={() => (open = !open)} title={`Who works on this mixer${downText}`}
-    ><i class="down" class:on={down > 0} aria-hidden="true" data-testid="users-down"></i><span class="count"><span class="fixed">{short.current ? 'USR' : 'USERS'} {String(count).padStart(2)}</span></span><i class="caret" aria-hidden="true"></i></button
+    ><i class={['down', { on: down > 0 }]} aria-hidden="true" data-testid="users-down"></i><span class="count"><span class="fixed">{short.current ? 'USR' : 'USERS'} {String(count).padStart(2)}</span></span><i class="caret" aria-hidden="true"></i></button
   >
-  <div class="panel" class:open id="users-panel" role="region" aria-label="Users">
+  <div class={['panel', { open }]} id="users-panel" role="region" aria-label="Users">
     {#each rows as r (r.handle)}
       <div class="row" data-testid={r.you ? 'you' : 'user'}>
         <b>{r.user}{r.you ? ' (you)' : ''}</b>

@@ -75,19 +75,19 @@
     >
       <span class="name">{g.name}</span>
       <span class="fact keys" data-testid={`duck-summary-keys-${g.id}`}><span class="k">key:</span> {reach.triggers} <span class="tap">({reach.tap})</span></span>
-      <span class="keying" data-testid={`duck-summary-keying-${g.id}`}><span class="fixed" class:on={engaged[i]}>{keyingText(keys[i] ?? null, d.threshold)}</span></span>
-      <span class="lbl keyed" class:on={engaged[i]} data-testid={`duck-summary-keyed-${g.id}`}>KEY</span>
+      <span class="keying" data-testid={`duck-summary-keying-${g.id}`}><span class={['fixed', { on: engaged[i] }]}>{keyingText(keys[i] ?? null, d.threshold)}</span></span>
+      <span class={['lbl keyed', { on: engaged[i] }]} data-testid={`duck-summary-keyed-${g.id}`}>KEY</span>
       <span class="keybar" aria-hidden="true" data-testid={`duck-summary-key-${g.id}`}
-        ><i class:on={engaged[i]} style:transform={`scaleX(${keyShare(keys[i] ?? null)})`}></i><i
+        ><i class={{ on: engaged[i] }} style:transform={`scaleX(${keyShare(keys[i] ?? null)})`}></i><i
           class="threshold"
           style:transform={`translateX(${keyShare(d.threshold) * 100}%)`}><b></b></i></span
       >
       <span class="fact ducks" data-testid={`duck-summary-ducks-${g.id}`}
         ><span class="targets"><span class="k">ducks:</span> {reach.targets}</span><span class="into" data-testid={`duck-summary-into-${g.id}`}>{' '}on {reach.into}</span></span
       >
-      <span class="gr" data-testid={`duck-summary-gr-${g.id}`}><span class="fixed" class:on={gr > 0}>{summaryReduction(gr)}</span></span>
+      <span class="gr" data-testid={`duck-summary-gr-${g.id}`}><span class={['fixed', { on: gr > 0 }]}>{summaryReduction(gr)}</span></span>
       <span class="lbl db">dB</span>
-      <span class="bar" aria-hidden="true"><i class:on={gr > 0} style:transform={`scaleX(${reductionShare(gr, scale)})`}></i></span>
+      <span class="bar" aria-hidden="true"><i class={{ on: gr > 0 }} style:transform={`scaleX(${reductionShare(gr, scale)})`}></i></span>
     </div>
   {/each}
 </div>

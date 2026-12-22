@@ -56,11 +56,10 @@
      news: its text changing is what a screen reader announces, at every
      width. -->
 <span class="sr-only" aria-live="polite" data-testid="update-announce">{announced}</span>
-<div class="update" class:shown={version !== null}>
+<div class={['update', { shown: version !== null }]}>
   <button
     bind:this={key}
-    class="key update-key"
-    class:fresh
+    class={['key update-key', { fresh }]}
     aria-label={fresh ? 'Update: a new faderz version is running' : 'Update'}
     aria-expanded={open}
     aria-controls="update-panel"
@@ -68,9 +67,9 @@
     tabindex={version === null ? -1 : 0}
     data-testid="update-key"
     onclick={() => (open = !open)}
-    ><i class="dot" class:on={fresh} aria-hidden="true" data-testid="update-dot"></i>UPDATE</button
+    ><i class={['dot', { on: fresh }]} aria-hidden="true" data-testid="update-dot"></i>UPDATE</button
   >
-  <div bind:this={panel} class="panel" class:open={open && version !== null} id="update-panel" role="region" aria-label="Update" data-testid="new-version">
+  <div bind:this={panel} class={['panel', { open: open && version !== null }]} id="update-panel" role="region" aria-label="Update" data-testid="new-version">
     <span>A new faderz version is running ({version}): reload to update.</span>
     <div class="actions">
       <button class="key" aria-disabled={reloading} aria-busy={reloading} onclick={reload}>{reloading ? 'RELOADING...' : 'RELOAD'}</button>

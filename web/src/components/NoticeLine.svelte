@@ -35,21 +35,19 @@
     <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
     <div class="notice {latest.kind}" data-testid="notice" tabindex="0" use:tip={latest.text}>
       <span class="text">{latest.text}</span>
-      <span class="count num" class:shown={latest.count > 1}>x{latest.count}</span>
-      <span class="more num" class:shown={others > 0}>+{others}</span>
+      <span class={['count num', { shown: latest.count > 1 }]}>x{latest.count}</span>
+      <span class={['more num', { shown: others > 0 }]}>+{others}</span>
       {#if latest.kind === 'conflict'}
         <!-- Kept in place while hidden, so the text does not move. -->
         <button
-          class="ask"
-          class:shown={askable !== null}
+          class={['ask', { shown: askable !== null }]}
           onclick={() => askable && mixer.requestControl(askable)}
           aria-hidden={askable === null}
           title="Ask the holder to give the control up">ASK</button
         >
       {:else if latest.kind === 'request'}
         <button
-          class="ask"
-          class:shown={releasable !== null}
+          class={['ask', { shown: releasable !== null }]}
           onclick={() => releasable && mixer.giveUp(releasable)}
           aria-hidden={releasable === null}
           title="Give the control up: a talk ends, anything else is released">RELEASE</button

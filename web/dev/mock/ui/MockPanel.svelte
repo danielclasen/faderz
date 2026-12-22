@@ -27,7 +27,7 @@
   });
 </script>
 
-<aside class="mock" class:open aria-label="Mock server controls">
+<aside class={['mock', { open }]} aria-label="Mock server controls">
   <button class="toggle" onclick={() => (open = !open)} aria-expanded={open}>MOCK</button>
   {#if open}
     <div class="body">

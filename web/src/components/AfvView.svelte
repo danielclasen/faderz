@@ -65,7 +65,7 @@
                 </select>
               </td>
               <td><span class="pill fixed {t ?? 'none'}">{fit(t ? label[t] : '-', 3)}</span></td>
-              <td><span class="stage fixed" class:open={b.open}>{fit(b.open ? 'open' : 'closed', 6)}</span></td>
+              <td><span class={['stage fixed', { open: b.open }]}>{fit(b.open ? 'open' : 'closed', 6)}</span></td>
               <td><NumberEntry path={afvPath(ch.id, 'riseMs')} label={`${ch.name} AFV rise time`} min={0} max={10000} step={1} unit="ms" compact /></td>
               <td><NumberEntry path={afvPath(ch.id, 'holdMs')} label={`${ch.name} AFV hold time`} min={0} max={10000} step={1} unit="ms" compact /></td>
               <td><NumberEntry path={afvPath(ch.id, 'fallMs')} label={`${ch.name} AFV fall time`} min={0} max={10000} step={1} unit="ms" compact /></td>

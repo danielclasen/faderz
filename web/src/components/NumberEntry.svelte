@@ -55,7 +55,7 @@
   }
 </script>
 
-<label class="entry" class:compact>
+<label class={['entry', { compact }]}>
   {#if !compact}<span class="lbl">{label}</span>{/if}
   <input
     bind:this={input}

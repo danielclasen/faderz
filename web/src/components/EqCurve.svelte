@@ -30,9 +30,7 @@
 </script>
 
 <svg
-  class="curve"
-  class:active
-  class:fill
+  class={['curve', { active, fill }]}
   viewBox={`0 0 ${width} ${height}`}
   width={fill ? '100%' : width}
   {height}

@@ -204,11 +204,20 @@ describe('text on a well', () => {
       let inner = parent;
       if (n.type === 'RegularElement') {
         const classes = new Set<string>();
-        for (const a of n['attributes'] as Node[]) {
-          if (a.type === 'ClassDirective') classes.add(a['name'] as string);
-          if (a.type === 'Attribute' && a['name'] === 'class' && Array.isArray(a['value']))
-            for (const part of a['value'] as Node[]) if (part.type === 'Text') for (const c of (part['data'] as string).split(/\s+/)) if (c) classes.add(c);
-        }
+        const add = (text: string) => {
+          for (const c of text.split(/\s+/)) if (c) classes.add(c);
+        };
+        // A class attribute is text with expressions, or one array or object:
+        // the names are its text, its strings and its object keys.
+        const value = (v: Node) => {
+          if (v.type === 'Text') add(v['data'] as string);
+          else if (v.type === 'ExpressionTag') value(v['expression'] as Node);
+          else if (v.type === 'Literal') add(String(v['value']));
+          else if (v.type === 'ArrayExpression') (v['elements'] as Node[]).forEach(value);
+          else if (v.type === 'ObjectExpression') for (const p of v['properties'] as Node[]) add(String((p['key'] as Node)['name'] ?? (p['key'] as Node)['value']));
+        };
+        for (const a of n['attributes'] as Node[])
+          if (a.type === 'Attribute' && a['name'] === 'class') [a['value']].flat().forEach((v) => value(v as Node));
         inner = { name: n['name'] as string, classes, parent, node: n };
         out.push(inner);
       }
