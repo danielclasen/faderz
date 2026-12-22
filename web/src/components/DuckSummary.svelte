@@ -11,6 +11,7 @@
   // reading lays out anything outside it; none of it is a live region.
   // Focused, pointed at or tapped, a line's tip, with the whole of every
   // list, adds its readings of that moment.
+  import { fromAction } from 'svelte/attachments';
   import { onMount } from 'svelte';
   import { showTip, tip } from '../lib/tip';
   import { deepestDepth, duckReach, keyShare, keyingText, keyingWords, liveDuck, reductionShare, summaryReduction } from '../lib/duck';
@@ -70,7 +71,7 @@
         describe(i, depth, d.threshold);
         showTip(e.currentTarget, e.pointerType === 'touch');
       }}
-      use:tip={readings[i] ? `${text}. ${readings[i]}` : text}
+      {@attach fromAction(tip, () => readings[i] ? `${text}. ${readings[i]}` : text)}
       data-testid={`duck-summary-${g.id}`}
     >
       <span class="name">{g.name}</span>

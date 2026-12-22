@@ -3,6 +3,7 @@
   // key, what it does now in words, who holds it, its key level against
   // its threshold, and the threshold. Every part has a fixed size, so no
   // state change moves anything.
+  import { fromAction } from 'svelte/attachments';
   import { onMount } from 'svelte';
   import { fit } from '../lib/format';
   import { tip } from '../lib/tip';
@@ -58,9 +59,9 @@
 
 <section class="tile" aria-label={`Duck ${duck.name}`} data-duck={duck.id}>
   <div class="top">
-    <span class="name" role="note" aria-label={description} use:tip={description}>{duck.name}</span>
+    <span class="name" role="note" aria-label={description} {@attach fromAction(tip, () => description)}>{duck.name}</span>
     <!-- Who holds the duck, in a slot kept whether held or not. -->
-    <span class={['holder', { held: holder !== null, mine: mixer.isMine(holder) }]} role="note" aria-label={holderText || undefined} use:tip={holderText} data-testid={`duck-holder-${duck.id}`}
+    <span class={['holder', { held: holder !== null, mine: mixer.isMine(holder) }]} role="note" aria-label={holderText || undefined} {@attach fromAction(tip, () => holderText)} data-testid={`duck-holder-${duck.id}`}
       ><span>{holder ? mixer.ownerShort(holder) : ''}</span></span
     >
   </div>

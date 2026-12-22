@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { fromAction } from 'svelte/attachments';
   import { getMixer } from '../lib/state/mixer.svelte';
   import { FADER_MARKS, FADER_OFF_DB, dbToPosition, dragDb, formatDb, keyStepDb, stepDb } from '../lib/audio/db';
   import { tip } from '../lib/tip';
@@ -157,7 +158,7 @@
     aria-valuenow={value}
     aria-valuetext={`${formatDb(value)} dB${foreign ? `, held by ${ownerName}` : ''}`}
     title={foreign ? undefined : 'Drag; Shift for fine; arrows step, Alt+0 for 0 dB, Alt+End closes'}
-    use:tip={foreign ? `Held by ${ownerName}` : ''}
+    {@attach fromAction(tip, () => foreign ? `Held by ${ownerName}` : '')}
     onpointerdown={pointerdown}
     onpointermove={pointermove}
     onpointerup={pointerup}

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { fromAction } from 'svelte/attachments';
   import type { ElementShape } from '../lib/contract/types';
   import { LAYOUT_LABELS } from '../lib/contract/types';
   import { getMixer } from '../lib/state/mixer.svelte';
@@ -41,7 +42,7 @@
 
 <section class={['master', { selected }]} style:width={element.width > 2 ? `${WIDE_BASE_W + element.width * LEG_W}px` : undefined} aria-label={`${element.name} master`} data-master={element.id}>
   <div class="top">
-    <button class={['head', { toned }]} onclick={() => onselect?.(element.id)} disabled={!onselect} aria-pressed={selected} use:tip={element.name}>
+    <button class={['head', { toned }]} onclick={() => onselect?.(element.id)} disabled={!onselect} aria-pressed={selected} {@attach fromAction(tip, () => element.name)}>
       <span class="name">{element.name}</span>
       <!-- Every tag keeps its place, shown or not: the name never rewraps.
            Under the kind, the width as a channel strip shows it; line-up

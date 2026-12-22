@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { fromAction } from 'svelte/attachments';
   import { pendingWrite } from '../lib/pending';
   import { fit, levelText } from '../lib/format';
   import { onMount } from 'svelte';
@@ -115,7 +116,7 @@
     tabindex={note.tip ? 0 : -1}
     aria-label={note.tip || undefined}
     data-testid={`loudness-note-${id}`}
-    use:tip={note.tip}
+    {@attach fromAction(tip, () => note.tip)}
     onpointerup={(e) => {
       if (note.tip) showTip(e.currentTarget, e.pointerType === 'touch');
     }}
@@ -147,7 +148,7 @@
         data-testid={`loudness-pause-${id}`}
         aria-disabled={mixer.locked}
         aria-pressed={!running}
-        use:hold={{ ms: running ? PAUSE_HOLD_MS : 0, fire: running ? pause : run }}
+        {@attach fromAction(hold, () => ({ ms: running ? PAUSE_HOLD_MS : 0, fire: running ? pause : run }))}
         aria-label={running ? 'Loudness integration running, hold to pause' : 'Loudness integration paused, press to run'}
         title={running ? 'Integrating: hold to pause integrated loudness, LRA and maxima' : 'Paused: press to run the integration on from its held values'}
         >{running ? 'PAUSE' : 'PAUSED'}</button
@@ -156,7 +157,7 @@
       <button
         class="key hold reset"
         aria-disabled={mixer.locked}
-        use:hold={{ ms: RESET_HOLD_MS, fire: reset }}
+        {@attach fromAction(hold, () => ({ ms: RESET_HOLD_MS, fire: reset }))}
         aria-label="Reset loudness, hold for one second"
         title="Hold for one second to reset integrated loudness, LRA, maxima and the true-peak over">RESET</button
       >

@@ -1,5 +1,6 @@
 <script lang="ts">
-      import { MediaQuery } from 'svelte/reactivity';
+      import { fromAction } from 'svelte/attachments';
+  import { MediaQuery } from 'svelte/reactivity';
   import { getMixer } from '../lib/state/mixer.svelte';
   import { TRANSMITTING, type LinkState } from '../lib/sync/machines';
   import { follow, type Placement } from '../lib/anchor';
@@ -131,7 +132,7 @@
           aria-controls="connection-details"
           aria-label={quorumTip}
           onclick={() => (open = !open)}
-          use:tip={quorumTip}
+          {@attach fromAction(tip, () => quorumTip)}
         >{quorumText}</button>
       {/if}
     </span>

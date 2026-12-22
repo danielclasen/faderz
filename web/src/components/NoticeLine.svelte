@@ -4,6 +4,7 @@
   // that a control is held carries ASK, which asks its holder for it; a
   // request from another session for a control this one holds carries
   // RELEASE.
+  import { fromAction } from 'svelte/attachments';
   import { getMixer } from '../lib/state/mixer.svelte';
   import { TRANSMITTING } from '../lib/sync/machines';
   import { tip } from '../lib/tip';
@@ -33,7 +34,7 @@
     <!-- A text cut off at the end is whole in the tooltip, which focus
          shows too. -->
     <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-    <div class="notice {latest.kind}" data-testid="notice" tabindex="0" use:tip={latest.text}>
+    <div class="notice {latest.kind}" data-testid="notice" tabindex="0" {@attach fromAction(tip, () => latest.text)}>
       <span class="text">{latest.text}</span>
       <span class={['count num', { shown: latest.count > 1 }]}>x{latest.count}</span>
       <span class={['more num', { shown: others > 0 }]}>+{others}</span>

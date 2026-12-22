@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { fromAction } from 'svelte/attachments';
   import { getMixer } from '../lib/state/mixer.svelte';
   import { handleTag } from '../lib/net/handle';
   import NoticeLine from './NoticeLine.svelte';
@@ -116,7 +117,7 @@
       aria-expanded={open}
       aria-controls="engine-counters"
       onclick={() => (open = !open)}
-      use:tip={lampTip}
+      {@attach fromAction(tip, () => lampTip)}
       data-testid="engine"
     ><i></i><span class="slot"><span class="fixed lamp">{engineLamp(seen.warnings.length, seen.inputs.map((f) => stripName(f.channel)))}</span></span></button>
     {#if open}
@@ -156,7 +157,7 @@
     tabindex="0"
     data-testid="session"
     aria-label={`Session ${handleTag(mixer.status.handle)} ${mixer.endpoint ?? ''}`}
-    use:tip={`${handleTag(mixer.status.handle)} ${mixer.endpoint ?? ''}: session tag, as other clients name this screen, and primary endpoint`}
+    {@attach fromAction(tip, () => `${handleTag(mixer.status.handle)} ${mixer.endpoint ?? ''}: session tag, as other clients name this screen, and primary endpoint`)}
     ><span class="tag">{handleTag(mixer.status.handle)}</span> {mixer.endpoint ?? ''}</span
   >
   <!-- Notices take this fixed line, never an overlay on the controls. -->

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { fromAction } from 'svelte/attachments';
   import { pendingWrite } from '../lib/pending';
   import { centre, fit } from '../lib/format';
   import type { ChannelShape, ChannelState, Solo, Tap } from '../lib/contract/types';
@@ -125,7 +126,7 @@
     class="head"
     onclick={() => onselect(channel.id)}
     aria-pressed={selected}
-    use:tip={`${tone ? `${channel.name} (${toneText})` : channel.source ? `${channel.name} (${channel.source})` : channel.name}${safe.length > 0 ? `; recall safe: ${safe.join(', ')}` : ''}${selectorsText ? `; ${selectorsText}` : ''}`}
+    {@attach fromAction(tip, () => `${tone ? `${channel.name} (${toneText})` : channel.source ? `${channel.name} (${channel.source})` : channel.name}${safe.length > 0 ? `; recall safe: ${safe.join(', ')}` : ''}${selectorsText ? `; ${selectorsText}` : ''}`)}
   >
     <span class="no num">{index + 1}</span>
     <span class="name">{channel.name}</span>
@@ -225,7 +226,7 @@
         tabindex="-1"
         aria-pressed={st.routes[bus.id]}
         aria-disabled={mixer.locked}
-        use:hold={{ ms: 500, fire: () => mixer.set(path, !st.routes[bus.id]) }}
+        {@attach fromAction(hold, () => ({ ms: 500, fire: () => mixer.set(path, !st.routes[bus.id]) }))}
         title={`${bus.name}: hold to ${st.routes[bus.id] ? 'remove' : 'assign'}`}
         aria-label={`${channel.name} to ${bus.name}, hold to ${st.routes[bus.id] ? 'remove' : 'assign'}`}
         data-path={path}>{short(bus)}</button
@@ -285,14 +286,14 @@
       class={['holder', { held: holder !== null, mine: holderMine }]}
       role="note"
       aria-label={holderText || undefined}
-      use:tip={holderText}
+      {@attach fromAction(tip, () => holderText)}
       data-testid={`holder-${channel.id}`}><span>{holderName}</span></span
     >
     <!-- One fixed row, whatever the memberships: the full list and the
          effective gain are in its tooltip and its accessible name. -->
     {#if vcas.length > 0}
       <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-      <div class="vca" role="note" tabindex="0" aria-label={vcaText} use:tip={vcaText}>
+      <div class="vca" role="note" tabindex="0" aria-label={vcaText} {@attach fromAction(tip, () => vcaText)}>
         <span class="names">{vcas.map((v) => v.name).join(' ')}</span>
         <span class={['eff', { shown: effective !== fader }]}
           >{#if effective <= FADER_OFF_DB}<span class="floor"><MinusInfinity /></span>{:else}<span class="fixed">{fit(formatDb(effective), 5)}</span>{/if}</span

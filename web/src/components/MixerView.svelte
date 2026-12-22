@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { fromAction } from 'svelte/attachments';
   import { onMount } from 'svelte';
   import { getMixer } from '../lib/state/mixer.svelte';
   import { MeterLayer, provideMeterLayer } from '../lib/meters/layer';
@@ -172,7 +173,7 @@
         aria-label={channelOvers.length > 0
           ? `Clear the true-peak overs of ${channelOvers.length} channels: ${channelOvers.map((c) => c.name).join(', ')}`
           : 'No channel went over the true-peak limit'}
-        use:tip={channelOvers.length > 0 ? `Channel true peak above ${mixer.state!.metering.zones.truePeakMax} dBTP: ${channelOvers.map((c) => c.name).join(', ')}. Press to clear.` : ''}
+        {@attach fromAction(tip, () => channelOvers.length > 0 ? `Channel true peak above ${mixer.state!.metering.zones.truePeakMax} dBTP: ${channelOvers.map((c) => c.name).join(', ')}. Press to clear.` : '')}
         data-testid="channel-overs"><span class="fixed">TP{fit(String(channelOvers.length), 3)}</span></button
       >
       <button

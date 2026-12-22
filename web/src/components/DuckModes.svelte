@@ -5,6 +5,7 @@
   // and so leaving a bypass, are one deliberate press on these keys.
   // One tab stop, the checked key: the arrows move the focus among them
   // and select nothing, so walking past OFF or ON changes no live mode.
+  import { fromAction } from 'svelte/attachments';
   import { pendingWrite } from '../lib/pending';
   import { hold } from '../lib/hold';
   import { DUCK_MODES } from '../lib/duck';
@@ -47,7 +48,7 @@
         tabindex={stop(m.id)}
         data-mode={m.id}
         onkeydown={(e) => arrow(e, i)}
-        use:hold={{ ms: mode === 'off' ? 0 : BYPASS_HOLD_MS, fire: () => mixer.set(path, 'off') }}>{m.key}</button
+        {@attach fromAction(hold, () => ({ ms: mode === 'off' ? 0 : BYPASS_HOLD_MS, fire: () => mixer.set(path, 'off') }))}>{m.key}</button
       >
     {:else}
       <button

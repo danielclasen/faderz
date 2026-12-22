@@ -6,6 +6,7 @@
   // to 1280 px the detector starts folded to its mode keys, so the channel
   // rows are in view. A preset rewrites a group's times and every target's
   // depth, so it takes a second press within ARM_MS or a hold.
+  import { fromAction } from 'svelte/attachments';
   import { MediaQuery } from 'svelte/reactivity';
   import { pendingWrite } from '../lib/pending';
   import { fit } from '../lib/format';
@@ -189,9 +190,9 @@
                 <!-- What keys the group, what it lowers where, and why it keys
                      now; one line each, cut off with the whole in the tip. -->
                 <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-                <div class="fact" role="note" tabindex="0" data-testid={`duck-view-keys-${g.id}`} use:tip={keysText}><span class="k">key:</span> {reach.triggers} <span class="dim">({reach.tap})</span></div>
+                <div class="fact" role="note" tabindex="0" data-testid={`duck-view-keys-${g.id}`} {@attach fromAction(tip, () => keysText)}><span class="k">key:</span> {reach.triggers} <span class="dim">({reach.tap})</span></div>
                 <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-                <div class="fact ducks" role="note" tabindex="0" data-testid={`duck-view-ducks-${g.id}`} use:tip={ducksText}
+                <div class="fact ducks" role="note" tabindex="0" data-testid={`duck-view-ducks-${g.id}`} {@attach fromAction(tip, () => ducksText)}
                   ><span class="k">ducks:</span> {reach.targets} <span class="dim">on</span> <span class="into">{reach.into}</span></div
                 >
                 <div class="fact level" data-testid={`duck-view-keying-${g.id}`}
@@ -262,14 +263,14 @@
                         aria-disabled={mixer.locked}
                         aria-label={on ? `Confirm ${g.name} preset ${p.label}` : `${g.name} preset ${p.label}, press twice or hold`}
                         title={on ? 'Press again to apply' : `Preset ${p.label}: press twice or hold to apply`}
-                        use:hold={{
+                        {@attach fromAction(hold, () => ({
                           ms: PRESET_HOLD_MS,
                           fire: () => {
                             if (mixer.locked) return;
                             heldOut = true;
                             apply(g, p);
                           },
-                        }}
+                        }))}
                         onpointerdown={(e) => e.button === 0 && (heldOut = false)}
                         onkeydown={(e) => (e.key === ' ' || e.key === 'Enter') && !e.repeat && (heldOut = false)}
                         onkeyup={(e) => (e.key === ' ' || e.key === 'Enter') && keyed(g, p)}
