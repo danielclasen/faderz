@@ -41,7 +41,7 @@ jobs:
       github.event.workflow_run.conclusion == 'success' &&
       github.event.workflow_run.head_branch == 'main' &&
       github.event.workflow_run.head_repository.full_name == github.repository
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 10
     permissions:
       actions: read
@@ -101,7 +101,7 @@ jobs:
       always() && (github.event_name == 'push' ||
       needs.release.outputs.release_created == 'true' ||
       needs.release.outputs.bridge_release_created == 'true')
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 10
     concurrency:
       group: release-please-pull-request
@@ -126,7 +126,7 @@ jobs:
       always() && (github.event_name == 'workflow_dispatch' ||
       needs.release.outputs.release_created == 'true' ||
       needs.release.outputs.bridge_release_created == 'true')
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 5
     permissions:
       actions: read
@@ -179,7 +179,7 @@ jobs:
   image:
     needs: plan
     if: ${{ !cancelled() && needs.plan.result == 'success' && needs.plan.outputs.tag != '' }}
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 15
     permissions:
       actions: read
@@ -236,7 +236,7 @@ jobs:
   binary:
     needs: [plan, image]
     if: ${{ !cancelled() && needs.image.result == 'success' }}
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 10
     permissions:
       contents: write
@@ -281,7 +281,7 @@ jobs:
   bridge-image:
     needs: plan
     if: ${{ !cancelled() && needs.plan.result == 'success' && needs.plan.outputs.bridge_tag != '' }}
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 15
     permissions:
       actions: read
@@ -336,7 +336,7 @@ jobs:
   bridge-binary:
     needs: [plan, bridge-image]
     if: ${{ !cancelled() && needs.bridge-image.result == 'success' }}
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 10
     permissions:
       contents: write

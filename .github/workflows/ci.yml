@@ -32,7 +32,7 @@ env:
 # output of dependencies the lock file no longer names.
 jobs:
   web:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 5
     defaults:
       run:
@@ -51,7 +51,7 @@ jobs:
       - run: npm test
 
   rust:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 25
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -113,7 +113,7 @@ jobs:
   # The debug binary the backend suites run against, checked against
   # the contract here and handed to them as an artifact.
   build:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -179,7 +179,7 @@ jobs:
 
   # The bridge is a crate of its own in bridge/, with its own lock file.
   bridge:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -237,7 +237,7 @@ jobs:
   # the RTP-MIDI interop tests run against rtpmidid.
   bridge-e2e:
     needs: build
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 10
     env:
       # renovate: datasource=github-release-attachments depName=davidmoreno/rtpmidid
@@ -279,7 +279,7 @@ jobs:
 
   # Advisories, licences, bans and sources of both crates' dependencies.
   deny:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -297,7 +297,7 @@ jobs:
   # kept as an artifact that release-please.yml pushes once this run has
   # passed, so the published image is the one these checks ran on.
   image:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -350,7 +350,7 @@ jobs:
           overwrite: true
 
   bridge-image:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -396,7 +396,7 @@ jobs:
   # starts once the type checks and unit tests have passed.
   web-e2e:
     needs: web
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 10
     # Chromium and its system libraries at the version of @playwright/test
     # in web/package-lock.json; the two move together.
@@ -437,7 +437,7 @@ jobs:
   # the global setup's state.
   backend:
     needs: [web, build]
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 10
     container:
       image: mcr.microsoft.com/playwright:v1.66.1-noble@sha256:6e51ecafc37cbc4a35e851b5610767561f89e7f0de7d2e91032b74a24f854199
@@ -495,7 +495,7 @@ jobs:
   # result not Pass that tests/nmos/expected.json does not list with its
   # reason.
   nmos:
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     # Twice a run with an uncached faderz image, plus the wait for an
     # image a pull request publishes.
     timeout-minutes: 40
@@ -555,7 +555,7 @@ jobs:
   ci:
     if: always()
     needs: [web, rust, build, bridge, bridge-e2e, deny, image, bridge-image, web-e2e, backend, nmos]
-    runs-on: ubuntu-24.04
+    runs-on: ubuntu-26.04
     timeout-minutes: 5
     steps:
       - name: Check every job passed
