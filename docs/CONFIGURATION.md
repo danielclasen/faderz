@@ -128,7 +128,7 @@ over the file. `auth.mode` is `--auth-mode` and `FADERZ_AUTH_MODE`.
 | `roleClaim` | `--oidc-role-claim` | `FADERZ_OIDC_ROLE_CLAIM` | `groups` |
 | `scopes` | `--oidc-scopes` | `FADERZ_OIDC_SCOPES` | none besides `openid` |
 | `operatorRole` | `--oidc-operator-role` | `FADERZ_OIDC_OPERATOR_ROLE` | `faderz-operator` |
-| `viewerRole` | `--oidc-viewer-role` | `FADERZ_OIDC_VIEWER_ROLE` | none |
+| `viewerRole` | `--oidc-viewer-role` | `FADERZ_OIDC_VIEWER_ROLE` | none: operators only |
 | `allowedClients` | `--oidc-allowed-clients` | `FADERZ_OIDC_ALLOWED_CLIENTS` | the client id |
 | `audience` | `--oidc-audience` | `FADERZ_OIDC_AUDIENCE` | none: not checked |
 | `sessionTtl` | `--oidc-session-ttl` | `FADERZ_OIDC_SESSION_TTL` | `8h` |
@@ -140,12 +140,14 @@ post-logout redirect URI. `issuerUrl`, every endpoint the provider
 publishes and `publicUrl` need `https`, or `http` to a loopback
 address; `sessionKey` needs 32 bytes or more.
 
-A user whose `roleClaim` holds `operatorRole` is an operator; any other
-user is a viewer, or, with `viewerRole` set, a viewer only when the
-claim holds that and refused otherwise. A value matches with or without
-a leading `/`, as group paths are written, and a `roleClaim` with `.`
-that is no top-level claim is followed as a path (`realm_access.roles`).
-The role is the one at sign-in.
+`operatorRole` and `viewerRole` each take a list of claim values or one
+string, and as a flag or a variable values separated by commas or
+spaces. A user whose `roleClaim` holds a value of `operatorRole` is an
+operator, one whose claim holds a value of `viewerRole` a viewer, and
+any other user is refused. A value matches with or without a leading
+`/`, as group paths are written, and a `roleClaim` with `.` that is no
+top-level claim is followed as a path (`realm_access.roles`). The role
+is the one at sign-in.
 
 A session lasts `sessionTtl` from the sign-in (seconds, or a number with
 `s`, `m`, `h` or `d`, 60 s to 7 d), whatever the ID token's lifetime.
