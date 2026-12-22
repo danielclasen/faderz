@@ -179,7 +179,7 @@
       <DelayEntry path={p('delay')} label="Delay" {element} />
       {#if ch}
         {#each [['meterTap', 'Meter'], ['directOut', 'Direct']] as const as [key, caption] (key)}
-          {@const path = key === 'meterTap' ? p('meterTap') : p('directOut', 'tap')}
+          {const path = $derived(key === 'meterTap' ? p('meterTap') : p('directOut', 'tap'))}
           <div class="taps" role="radiogroup" aria-label={`${element.name} ${caption === 'Meter' ? 'meter' : 'direct out'} pick-up point`}>
             <span class="lbl">{caption}</span>
             {#each TAPS as tap (tap)}
@@ -320,10 +320,10 @@
       <div class="col" data-section="duck">
         <h3 class="panel-title">Duck</h3>
         {#each shape.ducks ?? [] as duck (duck.id)}
-          {@const g = mixer.state!.ducks[duck.id]!}
-          {@const trigger = duckPath(duck.id, 'channels', id, 'trigger')}
-          {@const target = duckPath(duck.id, 'channels', id, 'target')}
-          {@const refused = (key: 'trigger' | 'target') => (key === 'trigger' ? triggerRefusal : targetRefusal)(shape, mixer.state!, duck.id, id)}
+          {const g = $derived(mixer.state!.ducks[duck.id]!)}
+          {const trigger = $derived(duckPath(duck.id, 'channels', id, 'trigger'))}
+          {const target = $derived(duckPath(duck.id, 'channels', id, 'target'))}
+          {const refused = $derived((key: 'trigger' | 'target') => (key === 'trigger' ? triggerRefusal : targetRefusal)(shape, mixer.state!, duck.id, id))}
           <div class="duck" role="group" aria-label={`${element.name} in duck ${duck.name}`}>
             <span class="duck-name" title={`${duck.name}: ${lampText(g).toLowerCase()}`}>{duck.name}</span>
             <button {@attach pendingWrite(mixer, trigger)}

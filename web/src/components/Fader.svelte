@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { fromAction } from 'svelte/attachments';
   import { getMixer } from '../lib/state/mixer.svelte';
   import { FADER_MARKS, FADER_OFF_DB, dbToPosition, dragDb, formatDb, keyStepDb, stepDb } from '../lib/audio/db';
   import { tip } from '../lib/tip';
@@ -136,11 +137,11 @@
   }
 </script>
 
-<div class="fader" class:flash>
+<div class={['fader', { flash }]}>
   {#if scale}
     <div class="scale" aria-hidden="true">
       {#each FADER_MARKS as mark (mark)}
-        <span style:bottom="calc({dbToPosition(mark)} * (100% - 34px) + 17px)" class:unity={mark === 0}>
+        <span style:bottom="calc({dbToPosition(mark)} * (100% - 34px) + 17px)" class={{ unity: mark === 0 }}>
           {mark <= FADER_OFF_DB ? '-' : mark > 0 ? `+${mark}` : mark}
         </span>
       {/each}
@@ -157,7 +158,7 @@
     aria-valuenow={value}
     aria-valuetext={`${formatDb(value)} dB${foreign ? `, held by ${ownerName}` : ''}`}
     title={foreign ? undefined : 'Drag; Shift for fine; arrows step, Alt+0 for 0 dB, Alt+End closes'}
-    use:tip={foreign ? `Held by ${ownerName}` : ''}
+    {@attach fromAction(tip, () => foreign ? `Held by ${ownerName}` : '')}
     onpointerdown={pointerdown}
     onpointermove={pointermove}
     onpointerup={pointerup}
@@ -170,15 +171,15 @@
     <div class="slot"></div>
     <span class="owner-slot">
       {#if owner}
-        <span class="owner" class:mine data-testid="owner" data-owner-kind={owner.kind}>{mixer.ownerShort(owner)}</span>
+        <span class={['owner', { mine }]} data-testid="owner" data-owner-kind={owner.kind}>{mixer.ownerShort(owner)}</span>
       {/if}
     </span>
     {#each FADER_MARKS as mark (mark)}
-      <i class="tick" class:unity={mark === 0} style:bottom="calc({dbToPosition(mark)} * (100% - 34px) + 17px)"></i>
+      <i class={['tick', { unity: mark === 0 }]} style:bottom="calc({dbToPosition(mark)} * (100% - 34px) + 17px)"></i>
     {/each}
     <div class="range">
-      <div class="travel" class:glide style:transform="translateY({(1 - position) * 100}%)">
-        <div class="cap" class:mine class:foreign style:--face={tint ? `color-mix(in srgb, ${tint} var(--cap-tint), var(--cap))` : undefined}><span></span></div>
+      <div class={['travel', { glide }]} style:transform="translateY({(1 - position) * 100}%)">
+        <div class={['cap', { mine, foreign }]} style:--face={tint ? `color-mix(in srgb, ${tint} var(--cap-tint), var(--cap))` : undefined}><span></span></div>
       </div>
     </div>
   </div>

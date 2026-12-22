@@ -52,7 +52,7 @@
         <tr>
           <th scope="row"><span class="num idx">{r + 1}</span>{row.name}</th>
           {#each cols as col, c (col.id)}
-            {@const on = get(row, col)}
+            {const on = $derived(get(row, col))}
             <td>
               <button
                 {@attach pendingWrite(mixer, path(row, col))}

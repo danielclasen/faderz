@@ -37,10 +37,10 @@
         <thead><tr><th>#</th><th>Channel</th><th>AFV</th><th>Source</th><th>Tally</th><th>Stage</th><th>Rise ms</th><th>Hold ms</th><th>Fall ms</th><th>Off dB</th></tr></thead>
         <tbody>
           {#each shape.channels as ch, i (ch.id)}
-            {@const b = mixer.state!.afv[ch.id]!}
-            {@const enabled = mixer.value<boolean>(afvPath(ch.id, 'enabled'))}
-            {@const source = mixer.value<string | null>(afvPath(ch.id, 'source'))}
-            {@const t = source ? tally[source] : undefined}
+            {const b = $derived(mixer.state!.afv[ch.id]!)}
+            {const enabled = $derived(mixer.value<boolean>(afvPath(ch.id, 'enabled')))}
+            {const source = $derived(mixer.value<string | null>(afvPath(ch.id, 'source')))}
+            {const t = $derived(source ? tally[source] : undefined)}
             <tr>
               <td class="num idx">{i + 1}</td>
               <td class="name">{ch.name}</td>
@@ -65,7 +65,7 @@
                 </select>
               </td>
               <td><span class="pill fixed {t ?? 'none'}">{fit(t ? label[t] : '-', 3)}</span></td>
-              <td><span class="stage fixed" class:open={b.open}>{fit(b.open ? 'open' : 'closed', 6)}</span></td>
+              <td><span class={['stage fixed', { open: b.open }]}>{fit(b.open ? 'open' : 'closed', 6)}</span></td>
               <td><NumberEntry path={afvPath(ch.id, 'riseMs')} label={`${ch.name} AFV rise time`} min={0} max={10000} step={1} unit="ms" compact /></td>
               <td><NumberEntry path={afvPath(ch.id, 'holdMs')} label={`${ch.name} AFV hold time`} min={0} max={10000} step={1} unit="ms" compact /></td>
               <td><NumberEntry path={afvPath(ch.id, 'fallMs')} label={`${ch.name} AFV fall time`} min={0} max={10000} step={1} unit="ms" compact /></td>

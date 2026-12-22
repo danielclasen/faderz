@@ -1,5 +1,6 @@
 <script lang="ts">
-      import { MediaQuery } from 'svelte/reactivity';
+      import { fromAction } from 'svelte/attachments';
+  import { MediaQuery } from 'svelte/reactivity';
   import { getMixer } from '../lib/state/mixer.svelte';
   import { TRANSMITTING, type LinkState } from '../lib/sync/machines';
   import { follow, type Placement } from '../lib/anchor';
@@ -85,7 +86,7 @@
   <!-- The link lamp and the quorum, one group in the operator's
        sightline; revision, replicas and the meter source open from the
        lamp. -->
-  <span class="conn" class:inbar={where === 'bar'} data-size={size}>
+  <span class={['conn', { inbar: where === 'bar' }]} data-size={size}>
     <button
       bind:this={key}
       class="link-key"
@@ -122,10 +123,7 @@
         >LOCK</button>
       {:else if quorum.commitable !== null}
         <button
-          class="quorum fixed"
-          class:lost={!quorum.commitable}
-          class:stack={size === 'tight' && quorum.commitable === false}
-          class:degraded={quorum.commitable && quorum.commitableCount < quorum.total}
+          class={['quorum fixed', { lost: !quorum.commitable, stack: size === 'tight' && quorum.commitable === false, degraded: quorum.commitable && quorum.commitableCount < quorum.total }]}
           data-testid="quorum"
           data-quorum={quorum.commitable ? (quorum.commitableCount < quorum.total ? 'degraded' : 'held') : 'lost'}
           data-commitable={quorum.commitable}
@@ -134,15 +132,14 @@
           aria-controls="connection-details"
           aria-label={quorumTip}
           onclick={() => (open = !open)}
-          use:tip={quorumTip}
+          {@attach fromAction(tip, () => quorumTip)}
         >{quorumText}</button>
       {/if}
     </span>
   </span>
   <div
     bind:this={panel}
-    class="details"
-    class:open
+    class={['details', { open }]}
     id="connection-details"
     role="region"
     aria-label="Connection details"
@@ -174,10 +171,7 @@
       <tbody>
         {#each status.replicas as r (r.id)}
           <tr
-            class="replica"
-            class:serving={role(r.id) === 'primary'}
-            class:down={!r.healthy}
-            class:nocommit={r.healthy && !r.commitable}
+            class={['replica', { serving: role(r.id) === 'primary', down: !r.healthy, nocommit: r.healthy && !r.commitable }]}
             data-replica={r.id}
             data-role={role(r.id)}
             data-healthy={r.healthy}

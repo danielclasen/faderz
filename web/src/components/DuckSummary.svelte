@@ -11,6 +11,7 @@
   // reading lays out anything outside it; none of it is a live region.
   // Focused, pointed at or tapped, a line's tip, with the whole of every
   // list, adds its readings of that moment.
+  import { fromAction } from 'svelte/attachments';
   import { onMount } from 'svelte';
   import { showTip, tip } from '../lib/tip';
   import { deepestDepth, duckReach, keyShare, keyingText, keyingWords, liveDuck, reductionShare, summaryReduction } from '../lib/duck';
@@ -50,11 +51,11 @@
 
 <div class="summary" role="group" aria-label="Ducking now" data-testid="duck-summary">
   {#each groups as g, i (g.id)}
-    {@const d = mixer.state!.ducks[g.id]!}
-    {@const reach = duckReach(shape, d)}
-    {@const depth = deepestDepth(d)}
-    {@const gr = depth * (envelopes[i] ?? 0)}
-    {@const text = `${g.name}. key: ${reach.triggers} (${reach.tap}). ducks: ${reach.targets} on ${reach.into}`}
+    {const d = $derived(mixer.state!.ducks[g.id]!)}
+    {const reach = $derived(duckReach(shape, d))}
+    {const depth = $derived(deepestDepth(d))}
+    {const gr = $derived(depth * (envelopes[i] ?? 0))}
+    {const text = $derived(`${g.name}. key: ${reach.triggers} (${reach.tap}). ducks: ${reach.targets} on ${reach.into}`)}
     <!-- One tab stop per group, named by the group: its tip, the description
          while it shows, carries the whole of a name, triggers, targets or
          outputs cut off and the readings when it took focus or the pointer. -->
@@ -70,24 +71,24 @@
         describe(i, depth, d.threshold);
         showTip(e.currentTarget, e.pointerType === 'touch');
       }}
-      use:tip={readings[i] ? `${text}. ${readings[i]}` : text}
+      {@attach fromAction(tip, () => readings[i] ? `${text}. ${readings[i]}` : text)}
       data-testid={`duck-summary-${g.id}`}
     >
       <span class="name">{g.name}</span>
       <span class="fact keys" data-testid={`duck-summary-keys-${g.id}`}><span class="k">key:</span> {reach.triggers} <span class="tap">({reach.tap})</span></span>
-      <span class="keying" data-testid={`duck-summary-keying-${g.id}`}><span class="fixed" class:on={engaged[i]}>{keyingText(keys[i] ?? null, d.threshold)}</span></span>
-      <span class="lbl keyed" class:on={engaged[i]} data-testid={`duck-summary-keyed-${g.id}`}>KEY</span>
+      <span class="keying" data-testid={`duck-summary-keying-${g.id}`}><span class={['fixed', { on: engaged[i] }]}>{keyingText(keys[i] ?? null, d.threshold)}</span></span>
+      <span class={['lbl keyed', { on: engaged[i] }]} data-testid={`duck-summary-keyed-${g.id}`}>KEY</span>
       <span class="keybar" aria-hidden="true" data-testid={`duck-summary-key-${g.id}`}
-        ><i class:on={engaged[i]} style:transform={`scaleX(${keyShare(keys[i] ?? null)})`}></i><i
+        ><i class={{ on: engaged[i] }} style:transform={`scaleX(${keyShare(keys[i] ?? null)})`}></i><i
           class="threshold"
           style:transform={`translateX(${keyShare(d.threshold) * 100}%)`}><b></b></i></span
       >
       <span class="fact ducks" data-testid={`duck-summary-ducks-${g.id}`}
         ><span class="targets"><span class="k">ducks:</span> {reach.targets}</span><span class="into" data-testid={`duck-summary-into-${g.id}`}>{' '}on {reach.into}</span></span
       >
-      <span class="gr" data-testid={`duck-summary-gr-${g.id}`}><span class="fixed" class:on={gr > 0}>{summaryReduction(gr)}</span></span>
+      <span class="gr" data-testid={`duck-summary-gr-${g.id}`}><span class={['fixed', { on: gr > 0 }]}>{summaryReduction(gr)}</span></span>
       <span class="lbl db">dB</span>
-      <span class="bar" aria-hidden="true"><i class:on={gr > 0} style:transform={`scaleX(${reductionShare(gr, scale)})`}></i></span>
+      <span class="bar" aria-hidden="true"><i class={{ on: gr > 0 }} style:transform={`scaleX(${reductionShare(gr, scale)})`}></i></span>
     </div>
   {/each}
 </div>

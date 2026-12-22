@@ -65,7 +65,7 @@
       <div class="log" data-testid="about-changelog">
         {#each blocks as b, i (i)}
           {#if b.kind === 'heading'}
-            <svelte:element this={`h${Math.min(6, b.level + 1)}`} class:breaking={/BREAKING CHANGES/i.test(plainText(b.children))}>{@render runs(b.children)}</svelte:element>
+            <svelte:element this={`h${Math.min(6, b.level + 1)}`} class={{ breaking: /BREAKING CHANGES/i.test(plainText(b.children)) }}>{@render runs(b.children)}</svelte:element>
           {:else if b.kind === 'list'}
             <ul>
               {#each b.items as item, j (j)}<li>{@render runs(item)}</li>{/each}

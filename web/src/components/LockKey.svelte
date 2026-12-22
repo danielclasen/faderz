@@ -35,9 +35,7 @@
 </script>
 
 <button
-  class="key lock"
-  class:arming
-  class:on={mixer.deskLock}
+  class={['key lock', { arming, on: mixer.deskLock }]}
   style:--hold={`${HOLD_MS}ms`}
   aria-pressed={mixer.deskLock}
   aria-label={mixer.deskLock ? 'Desk locked, hold to unlock' : 'Lock the desk, hold to lock'}

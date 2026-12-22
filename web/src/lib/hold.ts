@@ -1,6 +1,7 @@
 // A press that acts only after a hold: pointer, Space or Enter held for
 // `ms` fires `fire`; letting go earlier cancels. While armed the node has
-// the class "arming", for a fill that shows the hold. An `ms` of 0 or less
+// the attribute data-arming, for a fill that shows the hold; a class would
+// be lost when Svelte rewrites the class of the node. An `ms` of 0 or less
 // fires on the press itself. What fires is the `fire` given when the press
 // started: an update during the hold changes the next press only.
 
@@ -17,17 +18,17 @@ export function hold(node: HTMLElement, options: HoldOptions) {
     if (timer) return;
     const fire = opts.fire;
     if (opts.ms <= 0) return fire();
-    node.classList.add('arming');
+    node.setAttribute('data-arming', '');
     timer = setTimeout(() => {
       timer = null;
-      node.classList.remove('arming');
+      node.removeAttribute('data-arming');
       fire();
     }, opts.ms);
   };
   const lift = () => {
     if (timer) clearTimeout(timer);
     timer = null;
-    node.classList.remove('arming');
+    node.removeAttribute('data-arming');
   };
   const down = (e: PointerEvent) => {
     if (e.button !== 0) return;

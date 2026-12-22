@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { fromAction } from 'svelte/attachments';
   import type { ElementShape } from '../lib/contract/types';
   import { LAYOUT_LABELS } from '../lib/contract/types';
   import { getMixer } from '../lib/state/mixer.svelte';
@@ -39,18 +40,18 @@
   const WIDE_BASE_W = 82;
 </script>
 
-<section class="master" class:selected style:width={element.width > 2 ? `${WIDE_BASE_W + element.width * LEG_W}px` : undefined} aria-label={`${element.name} master`} data-master={element.id}>
+<section class={['master', { selected }]} style:width={element.width > 2 ? `${WIDE_BASE_W + element.width * LEG_W}px` : undefined} aria-label={`${element.name} master`} data-master={element.id}>
   <div class="top">
-    <button class="head" class:toned onclick={() => onselect?.(element.id)} disabled={!onselect} aria-pressed={selected} use:tip={element.name}>
+    <button class={['head', { toned }]} onclick={() => onselect?.(element.id)} disabled={!onselect} aria-pressed={selected} {@attach fromAction(tip, () => element.name)}>
       <span class="name">{element.name}</span>
       <!-- Every tag keeps its place, shown or not: the name never rewraps.
            Under the kind, the width as a channel strip shows it; line-up
            tone, which replaces the programme, shows in its place. -->
       <span class="tags">
-        <span class="tag" class:blank={!tag}>{tag}</span>
+        <span class={['tag', { blank: !tag }]}>{tag}</span>
         <span class="second">
-          <span class="width" class:hidden={toned} data-testid={`layout-${element.id}`}><LayoutBadge layout={element.layout} /></span>
-          <span class="tag tone" class:shown={toned} data-testid={`tone-${element.id}`} aria-hidden={!toned}>TONE<span class="sr-only">: line-up tone {tone.level} dBFS replaces this output</span></span>
+          <span class={['width', { hidden: toned }]} data-testid={`layout-${element.id}`}><LayoutBadge layout={element.layout} /></span>
+          <span class={['tag tone', { shown: toned }]} data-testid={`tone-${element.id}`} aria-hidden={!toned}>TONE<span class="sr-only">: line-up tone {tone.level} dBFS replaces this output</span></span>
         </span>
       </span>
     </button>

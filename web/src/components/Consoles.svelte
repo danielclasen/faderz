@@ -13,8 +13,7 @@
   <div class="consoles" role="group" aria-label="Control surfaces" data-testid="consoles">
     {#each consoles as c (c.id)}
       <span
-        class="c"
-        class:up={c.connected}
+        class={['c', { up: c.connected }]}
         title={`${c.name}: ${c.protocol.toUpperCase()} over ${c.transport}, ${c.connected ? 'connected' : 'disconnected'}, strips ${c.bankOffset + 1}-${Math.min(channels, c.bankOffset + c.strips)}`}
         data-console={c.id}
       >

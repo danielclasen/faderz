@@ -6,6 +6,7 @@
   // to 1280 px the detector starts folded to its mode keys, so the channel
   // rows are in view. A preset rewrites a group's times and every target's
   // depth, so it takes a second press within ARM_MS or a hold.
+  import { fromAction } from 'svelte/attachments';
   import { MediaQuery } from 'svelte/reactivity';
   import { pendingWrite } from '../lib/pending';
   import { fit } from '../lib/format';
@@ -167,7 +168,7 @@
       </label>
     {/if}
     <div class="wrap">
-      <table aria-label="Duck groups" class:phone={phone.current}>
+      <table aria-label="Duck groups" class={{ phone: phone.current }}>
         <colgroup>
           <col class="channel" />
           {#each shown as g (g.id)}<col class="sw" /><col class="sw" /><col class="depth" />{/each}
@@ -176,22 +177,22 @@
           <tr class="names">
             <th></th>
             {#each shown as g (g.id)}
-              {@const d = mixer.state!.ducks[g.id]!}
-              {@const reach = duckReach(shape, d)}
-              {@const key = keys[g.id] ?? null}
-              {@const keysText = `key: ${reach.triggers} (${reach.tap})`}
-              {@const ducksText = `ducks: ${reach.targets} on ${reach.into}`}
+              {const d = $derived(mixer.state!.ducks[g.id]!)}
+              {const reach = $derived(duckReach(shape, d))}
+              {const key = $derived(keys[g.id] ?? null)}
+              {const keysText = $derived(`key: ${reach.triggers} (${reach.tap})`)}
+              {const ducksText = $derived(`ducks: ${reach.targets} on ${reach.into}`)}
               <th colspan={CELLS} scope="colgroup" class="group">
                 <div class="gtop">
                   <span class="gname">{g.name}</span>
-                  <span class="lamp fixed" class:lit={forced(d)} class:bypass={d.mode === 'off' && !d.hold} data-testid={`duck-view-lamp-${g.id}`}>{fit(lampText(d), LAMP_WIDTH)}</span>
+                  <span class={['lamp fixed', { lit: forced(d), bypass: d.mode === 'off' && !d.hold }]} data-testid={`duck-view-lamp-${g.id}`}>{fit(lampText(d), LAMP_WIDTH)}</span>
                 </div>
                 <!-- What keys the group, what it lowers where, and why it keys
                      now; one line each, cut off with the whole in the tip. -->
                 <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-                <div class="fact" role="note" tabindex="0" data-testid={`duck-view-keys-${g.id}`} use:tip={keysText}><span class="k">key:</span> {reach.triggers} <span class="dim">({reach.tap})</span></div>
+                <div class="fact" role="note" tabindex="0" data-testid={`duck-view-keys-${g.id}`} {@attach fromAction(tip, () => keysText)}><span class="k">key:</span> {reach.triggers} <span class="dim">({reach.tap})</span></div>
                 <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-                <div class="fact ducks" role="note" tabindex="0" data-testid={`duck-view-ducks-${g.id}`} use:tip={ducksText}
+                <div class="fact ducks" role="note" tabindex="0" data-testid={`duck-view-ducks-${g.id}`} {@attach fromAction(tip, () => ducksText)}
                   ><span class="k">ducks:</span> {reach.targets} <span class="dim">on</span> <span class="into">{reach.into}</span></div
                 >
                 <div class="fact level" data-testid={`duck-view-keying-${g.id}`}
@@ -217,7 +218,7 @@
               >
             </th>
             {#each shown as g (g.id)}
-              {@const d = mixer.state!.ducks[g.id]!}
+              {const d = $derived(mixer.state!.ducks[g.id]!)}
               <td colspan={CELLS} class="first">
                 <div class="settings" role="group" aria-label={`${g.name} detector`}>
                   <DuckModes id={g.id} name={g.name} />
@@ -256,21 +257,20 @@
                   {/each}
                   <div class="presets" role="group" aria-label={`${g.name} presets`}>
                     {#each PRESETS as p (p.key)}
-                      {@const on = armed === `${g.id}:${p.key}`}
+                      {const on = $derived(armed === `${g.id}:${p.key}`)}
                       <button
-                        class="key preset"
-                        class:armed={on}
+                        class={['key preset', { armed: on }]}
                         aria-disabled={mixer.locked}
                         aria-label={on ? `Confirm ${g.name} preset ${p.label}` : `${g.name} preset ${p.label}, press twice or hold`}
                         title={on ? 'Press again to apply' : `Preset ${p.label}: press twice or hold to apply`}
-                        use:hold={{
+                        {@attach fromAction(hold, () => ({
                           ms: PRESET_HOLD_MS,
                           fire: () => {
                             if (mixer.locked) return;
                             heldOut = true;
                             apply(g, p);
                           },
-                        }}
+                        }))}
                         onpointerdown={(e) => e.button === 0 && (heldOut = false)}
                         onkeydown={(e) => (e.key === ' ' || e.key === 'Enter') && !e.repeat && (heldOut = false)}
                         onkeyup={(e) => (e.key === ' ' || e.key === 'Enter') && keyed(g, p)}
@@ -290,7 +290,7 @@
               <td colspan={CELLS} class="first">
                 <div class="dests" role="group" aria-label={`${g.name} destinations`}>
                   {#each destinations as e (e.id)}
-                    {@const path = duckPath(g.id, 'destinations', e.id)}
+                    {const path = $derived(duckPath(g.id, 'destinations', e.id))}
                     <button {@attach pendingWrite(mixer, path)} class="key" aria-disabled={mixer.locked} aria-pressed={flag(path)} aria-label={`${g.name} lowers its targets in ${e.name}`} title={e.name} onclick={() => mixer.set(path, !flag(path))}>{e.name}</button>
                   {/each}
                 </div>
@@ -303,9 +303,9 @@
             <tr>
               <th scope="row"><span class="num idx">{r + 1}</span>{ch.name}</th>
               {#each shown as g, gi (g.id)}
-                {@const m = mixer.state!.ducks[g.id]!.channels[ch.id]!}
-                {@const trig = refusals.get(g.id)?.get(ch.id)?.trigger ?? null}
-                {@const tgt = refusals.get(g.id)?.get(ch.id)?.target ?? null}
+                {const m = $derived(mixer.state!.ducks[g.id]!.channels[ch.id]!)}
+                {const trig = $derived(refusals.get(g.id)?.get(ch.id)?.trigger ?? null)}
+                {const tgt = $derived(refusals.get(g.id)?.get(ch.id)?.target ?? null)}
                 <td class="first" data-cell={`${r}-${gi * CELLS}`}>
                   <button
                     {@attach pendingWrite(mixer, duckPath(g.id, 'channels', ch.id, 'trigger'))}
@@ -338,7 +338,7 @@
                     onkeydown={(e) => move(e, r, gi * CELLS + 1)}><span aria-hidden="true">{m.target ? 'DK' : ''}</span></button
                   >
                 </td>
-                <td class="depth" class:off={!m.target} data-cell={`${r}-${gi * CELLS + 2}`}>
+                <td class={['depth', { off: !m.target }]} data-cell={`${r}-${gi * CELLS + 2}`}>
                   <NumberEntry
                     path={duckPath(g.id, 'channels', ch.id, 'depth')}
                     label={`${ch.name} depth under ${g.name}`}
@@ -675,7 +675,7 @@
     transform: scaleX(0);
     transform-origin: left;
   }
-  .preset:global(.arming)::after {
+  .preset:global([data-arming])::after {
     transform: scaleX(1);
     transition: transform var(--hold) linear;
   }

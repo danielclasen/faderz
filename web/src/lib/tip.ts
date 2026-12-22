@@ -62,7 +62,7 @@ export function showTip(node: HTMLElement, touch = false): void {
   if (touch) setTimeout(() => hide(node), TOUCH_LINGER_MS);
 }
 
-/** `use:tip={text}`: the full text of a label, shown as described above. An empty text shows nothing. */
+/** `{@attach fromAction(tip, () => text)}`: the full text of a label, shown as described above. An empty text shows nothing. */
 export const tip: Action<HTMLElement, string> = (node, text) => {
   node.dataset['tip'] = text;
   let timer: ReturnType<typeof setTimeout> | null = null;
@@ -135,6 +135,7 @@ export const tip: Action<HTMLElement, string> = (node, text) => {
   node.addEventListener('keydown', key);
   return {
     update(next: string) {
+      if (node.dataset['tip'] === next) return;
       node.dataset['tip'] = next;
       if (owner === node) {
         if (next) show(node);

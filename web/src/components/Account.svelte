@@ -138,8 +138,7 @@
 
 <button
     bind:this={pill}
-    class="pill"
-    class:open
+    class={['pill', { open }]}
     aria-haspopup="menu"
     aria-expanded={open}
     aria-controls="account-menu"
@@ -148,7 +147,7 @@
     data-testid="account"
     onclick={() => (open ? hide(false) : void show(null))}
     onkeydown={pillKey}
-    ><i class="update-dot" class:on={newer !== null && update.fresh(mixer.status.build)} aria-hidden="true" data-testid="account-update-dot"></i
+    ><i class={['update-dot', { on: newer !== null && update.fresh(mixer.status.build) }]} aria-hidden="true" data-testid="account-update-dot"></i
     >{#if user !== null}<span class="fixed">{initials(user)}</span>{:else}{@render person()}{/if}</button
   >
   {#if open}

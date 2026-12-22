@@ -98,7 +98,7 @@
       >
     {/each}
   </div>
-  <span class="range" class:error={refused} id={`${path}-range`} role={refused ? 'alert' : undefined}
+  <span class={['range', { error: refused }]} id={`${path}-range`} role={refused ? 'alert' : undefined}
     >{max === null ? 'No delay line' : delayRange(max, unit, shape.sampleRate, shape.frameRate)}</span
   >
 </div>

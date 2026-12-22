@@ -39,10 +39,10 @@ function buttons(src: string): string[] {
  * the key's tag found in exactly one key.
  */
 const EXEMPT: ReadonlyArray<[file: string, fragment: string]> = [
-  ['BusMaster.svelte', 'class="head"'],
+  ['BusMaster.svelte', "class={['head'"],
   ['ChannelStrip.svelte', 'class="head"'],
   ['DelayEntry.svelte', 'aria-checked={unit === u.id}'],
-  ['LockKey.svelte', 'class="key lock"'],
+  ['LockKey.svelte', "class={['key lock'"],
   ['MixerView.svelte', 'class="key sof-exit"'],
   ['MixerView.svelte', 'aria-pressed={visibleBank === i}'],
   ['MixerView.svelte', 'class="key spill"'],
@@ -92,7 +92,7 @@ describe('pending marks', () => {
   });
 
   it('catches a key whose write goes through another name, such as a hold', () => {
-    const key = `<button class="key hold pause" aria-pressed={!running} use:hold={{ ms: 500, fire: running ? pause : run }}>PAUSE</button>`;
+    const key = `<button class="key hold pause" aria-pressed={!running} {@attach fromAction(hold, () => ({ ms: 500, fire: running ? pause : run }))}>PAUSE</button>`;
     expect(unmarked('Loudness.svelte', key)).toHaveLength(1);
     expect(unmarked('Loudness.svelte', key.replace('<button', '<button {@attach pendingWrite(mixer, runPath)}'))).toEqual([]);
   });

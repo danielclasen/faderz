@@ -46,8 +46,7 @@
 </script>
 
 <button {@attach pendingWrite(mixer, path)}
-  class="key mute protected"
-  class:arming
+  class={['key mute protected', { arming }]}
   style:--hold={`${HOLD_MS}ms`}
   aria-disabled={mixer.locked}
   aria-pressed={muted}

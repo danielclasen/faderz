@@ -3,6 +3,7 @@
   // key, what it does now in words, who holds it, its key level against
   // its threshold, and the threshold. Every part has a fixed size, so no
   // state change moves anything.
+  import { fromAction } from 'svelte/attachments';
   import { onMount } from 'svelte';
   import { fit } from '../lib/format';
   import { tip } from '../lib/tip';
@@ -58,20 +59,20 @@
 
 <section class="tile" aria-label={`Duck ${duck.name}`} data-duck={duck.id}>
   <div class="top">
-    <span class="name" role="note" aria-label={description} use:tip={description}>{duck.name}</span>
+    <span class="name" role="note" aria-label={description} {@attach fromAction(tip, () => description)}>{duck.name}</span>
     <!-- Who holds the duck, in a slot kept whether held or not. -->
-    <span class="holder" class:held={holder !== null} class:mine={mixer.isMine(holder)} role="note" aria-label={holderText || undefined} use:tip={holderText} data-testid={`duck-holder-${duck.id}`}
+    <span class={['holder', { held: holder !== null, mine: mixer.isMine(holder) }]} role="note" aria-label={holderText || undefined} {@attach fromAction(tip, () => holderText)} data-testid={`duck-holder-${duck.id}`}
       ><span>{holder ? mixer.ownerShort(holder) : ''}</span></span
     >
   </div>
   <!-- Not a live region: with the envelope it changes per syllable. -->
-  <div class="lamp" class:lit class:bypass={!lit && mode === 'off'} data-testid={`duck-lamp-${duck.id}`}>
+  <div class={['lamp', { lit, bypass: !lit && mode === 'off' }]} data-testid={`duck-lamp-${duck.id}`}>
     <span class="fixed">{fit(lampText(d, live), LAMP_WIDTH)}</span>
   </div>
   <DuckModes id={duck.id} name={duck.name} />
   <DuckKey id={duck.id} name={duck.name} {shortcut} />
   <div class="keymeter" aria-hidden="true" data-testid={`duck-keymeter-${duck.id}`}>
-    <i class="key" class:over={engaged} style:transform={`scaleX(${keyAt})`} data-testid={`duck-key-level-${duck.id}`}></i>
+    <i class={['key', { over: engaged }]} style:transform={`scaleX(${keyAt})`} data-testid={`duck-key-level-${duck.id}`}></i>
     <span class="travel" style:transform={`translateX(${keyShare(d.threshold) * 100}%)`}><i class="marker"></i></span>
   </div>
   <div class="sens">

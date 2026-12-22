@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { fromAction } from 'svelte/attachments';
   import { untrack } from 'svelte';
   import { MediaQuery } from 'svelte/reactivity';
   import { getMixer } from './lib/state/mixer.svelte';
@@ -132,7 +133,7 @@
           <!-- Reserved: shown or not, the tone lamp moves nothing. -->
           <span class="tone-slot">
             <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-            <span class="tone" class:on={toneOn} role="status" data-testid="tone" aria-hidden={!toneOn} use:tip={toneOn ? toneText : ''} tabindex={toneOn ? 0 : -1}
+            <span class={['tone', { on: toneOn }]} role="status" data-testid="tone" aria-hidden={!toneOn} {@attach fromAction(tip, () => toneOn ? toneText : '')} tabindex={toneOn ? 0 : -1}
               >TONE<span class="sr-only">{toneOn ? ` on: ${toneText}` : ''}</span></span
             >
           </span>

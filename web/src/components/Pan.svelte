@@ -101,7 +101,7 @@
 </script>
 
 <div
-  class="pan"
+  class={['pan', { arming }]}
   role="slider"
   {tabindex}
   aria-disabled={mixer.locked}
@@ -110,7 +110,6 @@
   aria-valuemax={1}
   aria-valuenow={value}
   aria-valuetext={formatPan(value, left, right)}
-  class:arming
   title="Drag; on touch, rest the finger a moment first; Shift for fine; arrows step, Alt+0 centres, Alt+Home/End for full left/right"
   onpointerdown={down}
   onpointermove={move}

@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { fromAction } from 'svelte/attachments';
   import { pendingWrite } from '../lib/pending';
   import { getMixer } from '../lib/state/mixer.svelte';
   import { monitorPath } from '../lib/state/paths';
@@ -65,7 +66,7 @@
     <div class="panel-title" title={shape.monitorOutputs.map((o) => `${o.name} (${o.layout})`).join(', ')}>Monitor out</div>
     <!-- The browser plays nothing: this names the output flows the monitor
          mix leaves on, or says there are none. -->
-    <div class="dest" class:none={carriers.length === 0} role="note" aria-label={dest} data-testid="monitor-dest" use:tip={dest}>
+    <div class={['dest', { none: carriers.length === 0 }]} role="note" aria-label={dest} data-testid="monitor-dest" {@attach fromAction(tip, () => dest)}>
       {#if !output}
         No monitor output
       {:else if carriers.length === 0}
@@ -76,13 +77,11 @@
     </div>
     <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
     <div
-      class="listen"
-      class:active={listening.length > 0}
-      class:afl={listenMode === 'AFL'}
+      class={['listen', { active: listening.length > 0, afl: listenMode === 'AFL' }]}
       aria-live="polite"
       role="status"
       tabindex={listening.length > 0 ? 0 : -1}
-      use:tip={listenText}
+      {@attach fromAction(tip, () => listenText)}
     >
       {#if listenMode}
         <b>{listenMode}{pfl.length > 0 && afl.length > 0 ? ' (AFL held)' : ''}</b>

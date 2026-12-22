@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { fromAction } from 'svelte/attachments';
   import { pendingWrite } from '../lib/pending';
   import type { Solo, VcaShape } from '../lib/contract/types';
   import { getMixer } from '../lib/state/mixer.svelte';
@@ -27,7 +28,7 @@
       class="head"
       onclick={() => document.dispatchEvent(new CustomEvent('faderz:spill', { detail: vca.id }))}
       aria-label={`Spill VCA ${vca.name}: show only its members`}
-      use:tip={`VCA ${vca.name}: ${memberNames || 'no members'}. Press to show only its members on the strips.`}
+      {@attach fromAction(tip, () => `VCA ${vca.name}: ${memberNames || 'no members'}. Press to show only its members on the strips.`)}
     >
       <span class="kind">VCA</span>
       <span class="name">{vca.name}</span>

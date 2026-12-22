@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { fromAction } from 'svelte/attachments';
   import { onMount } from 'svelte';
   import { getMixer } from '../lib/state/mixer.svelte';
   import { MeterLayer, provideMeterLayer } from '../lib/meters/layer';
@@ -137,7 +138,7 @@
         {/if}
       </span>
       <span class="banks-slot">
-        <div class="banks" role="group" aria-label="Channel banks" class:gone={spillVca !== undefined}>
+        <div class={['banks', { gone: spillVca !== undefined }]} role="group" aria-label="Channel banks">
           {#each banks as b, i (b.start)}
             <button class="key" aria-pressed={visibleBank === i} onclick={() => goto(b.start)}>{b.start + 1}-{b.end}</button>
           {/each}
@@ -149,10 +150,9 @@
         {/if}
       </span>
       <input
-        class="jump"
+        class={['jump', { miss: jumpMiss }]}
         type="text"
         bind:value={jumpText}
-        class:miss={jumpMiss}
         oninput={() => (jumpMiss = false)}
         onkeydown={(e) => e.key === 'Enter' && jump()}
         placeholder="Jump"
@@ -167,14 +167,13 @@
         title={surfaces[0] ? `Follow the bank of ${surfaces[0].name}, and open the panel a surface's SELECT picks` : 'No control surface connected'}>FOLLOW</button
       >
       <button
-        class="key overs"
-        class:lit={channelOvers.length > 0}
+        class={['key overs', { lit: channelOvers.length > 0 }]}
         disabled={channelOvers.length === 0}
         onclick={() => mixer.meters.clearOvers('channels', shape.channels.map((c) => c.id))}
         aria-label={channelOvers.length > 0
           ? `Clear the true-peak overs of ${channelOvers.length} channels: ${channelOvers.map((c) => c.name).join(', ')}`
           : 'No channel went over the true-peak limit'}
-        use:tip={channelOvers.length > 0 ? `Channel true peak above ${mixer.state!.metering.zones.truePeakMax} dBTP: ${channelOvers.map((c) => c.name).join(', ')}. Press to clear.` : ''}
+        {@attach fromAction(tip, () => channelOvers.length > 0 ? `Channel true peak above ${mixer.state!.metering.zones.truePeakMax} dBTP: ${channelOvers.map((c) => c.name).join(', ')}. Press to clear.` : '')}
         data-testid="channel-overs"><span class="fixed">TP{fit(String(channelOvers.length), 3)}</span></button
       >
       <button
@@ -200,15 +199,14 @@
       >
       <!-- Shown only while the meters come from another replica than the state. -->
       <span
-        class="meters-from"
-        class:other={mixer.meterReplica !== null && mixer.meterReplica !== mixer.status.primaryReplica}
+        class={['meters-from', { other: mixer.meterReplica !== null && mixer.meterReplica !== mixer.status.primaryReplica }]}
         title="Replica that measured the meters shown, not the one serving the state"
         data-testid="meter-replica">
         meters <b class="num">{mixer.meterReplica ?? '-'}</b>
       </span>
     </div>
     <div class="scroller" role="region" aria-label="Channel strips" bind:this={scroller} onscroll={() => (scrollLeft = scroller?.scrollLeft ?? 0)}>
-      <div class="surfaces" class:hidden={spillVca !== undefined} style:width={`${shape.channels.length * STRIP_W}px`} aria-hidden="true">
+      <div class={['surfaces', { hidden: spillVca !== undefined }]} style:width={`${shape.channels.length * STRIP_W}px`} aria-hidden="true">
         {#each surfaces as s (s.id)}
           <span
             class="surface"

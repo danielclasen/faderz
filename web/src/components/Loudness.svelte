@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { fromAction } from 'svelte/attachments';
   import { pendingWrite } from '../lib/pending';
   import { fit, levelText } from '../lib/format';
   import { onMount } from 'svelte';
@@ -91,24 +92,20 @@
     <!-- Bar-wide boxes moved and scaled by transform: a new target,
          tolerance or scale changes no layout. -->
     <i class="band" style:transform={`translateX(${at(-tolerance) * 100}%) scaleX(${at(tolerance) - at(-tolerance)})`}></i>
-    <i class="fill" class:over={rel !== null && rel > tolerance} style:transform={`scaleX(${rel === null ? 0 : at(rel)})`}></i>
+    <i class={['fill', { over: rel !== null && rel > tolerance }]} style:transform={`scaleX(${rel === null ? 0 : at(rel)})`}></i>
     <i class="target" style:transform={`translateX(${at(0) * 100}%)`}><b></b></i>
   </div>
-  <span class="k">M</span><b class="num v"><span>{lu(l?.momentary)}</span></b><b class="num max" class:held={!running} title={`Maximum momentary since reset${running ? '' : ', held while paused'}`}><span>{lu(l?.maxMomentary)}</span></b>
-  <span class="k">S</span><b class="num v"><span>{lu(l?.shortTerm)}</span></b><b class="num max" class:held={!running} title={`Maximum short-term since reset${running ? '' : ', held while paused'}`}><span>{lu(l?.maxShortTerm)}</span></b>
+  <span class="k">M</span><b class="num v"><span>{lu(l?.momentary)}</span></b><b class={['num max', { held: !running }]} title={`Maximum momentary since reset${running ? '' : ', held while paused'}`}><span>{lu(l?.maxMomentary)}</span></b>
+  <span class="k">S</span><b class="num v"><span>{lu(l?.shortTerm)}</span></b><b class={['num max', { held: !running }]} title={`Maximum short-term since reset${running ? '' : ', held while paused'}`}><span>{lu(l?.maxShortTerm)}</span></b>
   <span class="k">I</span>
   <b
-    class="num v int"
-    class:ok={dev !== null && Math.abs(dev) <= tolerance}
-    class:off={dev !== null && Math.abs(dev) > tolerance}
-    class:invalid={l && !l.integratedValid}
-    class:held={!running}
+    class={['num v int', { ok: dev !== null && Math.abs(dev) <= tolerance, off: dev !== null && Math.abs(dev) > tolerance, invalid: l && !l.integratedValid, held: !running }]}
     title={running ? undefined : 'Integration paused: integrated loudness, LRA and maxima hold until RUN'}
     data-testid={`loudness-i-${id}`}><span>{lu(l?.integrated)}</span></b
   >
   <b class="num max" title={`Target ${target} LUFS +/-${tolerance} LU`}><span>{fmt(target)}</span></b>
   <span class="k">LRA</span>
-  <b class="num v" class:unstable={l !== undefined && !l.lraStable} class:held={!running} title={!running ? 'Integration paused' : l && !l.lraStable ? 'Settles after 60 s of measurement' : undefined}><span>{fmt(l?.lra)}</span></b>
+  <b class={['num v', { unstable: l !== undefined && !l.lraStable, held: !running }]} title={!running ? 'Integration paused' : l && !l.lraStable ? 'Settles after 60 s of measurement' : undefined}><span>{fmt(l?.lra)}</span></b>
   <span class="max unit">LU</span>
   <!-- Always there, so a note coming or going moves nothing; its text
        sits in a box of fixed size with size and layout containment. -->
@@ -119,15 +116,14 @@
     tabindex={note.tip ? 0 : -1}
     aria-label={note.tip || undefined}
     data-testid={`loudness-note-${id}`}
-    use:tip={note.tip}
+    {@attach fromAction(tip, () => note.tip)}
     onpointerup={(e) => {
       if (note.tip) showTip(e.currentTarget, e.pointerType === 'touch');
     }}
     ><span class="text"><span class="gaps">{note.gaps ?? ''}</span><span class="since">{note.since ?? ''}</span></span></span
   >
-  <span class="k">TP</span><b class="num v" class:hot={tp !== null && tp > settings.zones.truePeakMax} title="Maximum true peak since the last reset, measured while the integration is paused too" data-testid={`tp-${id}`}><span>{fmt(tp)}</span></b><span
-    class="max unit lamp"
-    class:over
+  <span class="k">TP</span><b class={['num v', { hot: tp !== null && tp > settings.zones.truePeakMax }]} title="Maximum true peak since the last reset, measured while the integration is paused too" data-testid={`tp-${id}`}><span>{fmt(tp)}</span></b><span
+    class={['max unit lamp', { over }]}
     data-testid={`tp-over-${id}`}
     title={over ? `True peak went above ${settings.zones.truePeakMax} dBTP since the last reset` : `No true peak above ${settings.zones.truePeakMax} dBTP since the last reset`}
     >dBTP<span class="sr-only">{over ? ', over since the last reset' : ''}</span></span
@@ -135,7 +131,7 @@
   <!-- Every master keeps the correlation row, so all masters line up. -->
   {#if stereo}
     <span class="k" title="Phase correlation">COR</span>
-    <b class="num v" class:hot={corr !== null && corr < 0}><span>{signed(corr)}</span></b>
+    <b class={['num v', { hot: corr !== null && corr < 0 }]}><span>{signed(corr)}</span></b>
   {:else}
     <span class="k blank" aria-hidden="true">COR</span>
     <b class="num v" aria-hidden="true"><span></span></b>
@@ -152,7 +148,7 @@
         data-testid={`loudness-pause-${id}`}
         aria-disabled={mixer.locked}
         aria-pressed={!running}
-        use:hold={{ ms: running ? PAUSE_HOLD_MS : 0, fire: running ? pause : run }}
+        {@attach fromAction(hold, () => ({ ms: running ? PAUSE_HOLD_MS : 0, fire: running ? pause : run }))}
         aria-label={running ? 'Loudness integration running, hold to pause' : 'Loudness integration paused, press to run'}
         title={running ? 'Integrating: hold to pause integrated loudness, LRA and maxima' : 'Paused: press to run the integration on from its held values'}
         >{running ? 'PAUSE' : 'PAUSED'}</button
@@ -161,7 +157,7 @@
       <button
         class="key hold reset"
         aria-disabled={mixer.locked}
-        use:hold={{ ms: RESET_HOLD_MS, fire: reset }}
+        {@attach fromAction(hold, () => ({ ms: RESET_HOLD_MS, fire: reset }))}
         aria-label="Reset loudness, hold for one second"
         title="Hold for one second to reset integrated loudness, LRA, maxima and the true-peak over">RESET</button
       >
@@ -355,7 +351,7 @@
     transform: scaleX(0);
     transform-origin: left;
   }
-  .hold:global(.arming)::after {
+  .hold:global([data-arming])::after {
     transform: scaleX(1);
     transition: transform var(--hold) linear;
   }

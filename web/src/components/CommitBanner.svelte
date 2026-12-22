@@ -7,6 +7,7 @@
   // fixed height whether it shows notices, this or nothing. A narrower
   // line drops "audio continues" below 340 px and "CHANGES" and
   // "pending" below 240 px; the whole text is in the tooltip.
+  import { fromAction } from 'svelte/attachments';
   import { getMixer } from '../lib/state/mixer.svelte';
   import { tip } from '../lib/tip';
   const mixer = getMixer();
@@ -18,7 +19,7 @@
 </script>
 
 <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-<div class="banner" role="status" data-testid="commit-banner" tabindex="0" use:tip={text} aria-label={NAME}>
+<div class="banner" role="status" data-testid="commit-banner" tabindex="0" {@attach fromAction(tip, () => text)} aria-label={NAME}>
   <span class="text"><b><span class="long">CHANGES{' '}</span>NOT COMMITTING</b><span class="tail">{' '}- audio continues</span></span>
   <span class="count num" data-testid="commit-pending" aria-hidden="true">{outbox}<span class="long">{' '}pending</span></span>
 </div>
