@@ -330,8 +330,10 @@ async fn meter_values(server: &Server, skip: usize) -> Vec<i16> {
             assert_eq!(&f[..3], &[0x4d, 4, 2], "magic, version, replica id length");
             // After the 12-byte header and "r1".
             return f[14..]
-                .chunks_exact(2)
-                .map(|v| i16::from_le_bytes([v[0], v[1]]))
+                .as_chunks::<2>()
+                .0
+                .iter()
+                .map(|v| i16::from_le_bytes(*v))
                 .collect();
         }
     }
