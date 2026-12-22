@@ -735,8 +735,10 @@ fn values(node: &Node, skip: usize) -> Vec<i16> {
                 // to an even length.
                 let name = usize::from(f[2]);
                 return f[12 + name + name % 2..]
-                    .chunks_exact(2)
-                    .map(|v| i16::from_le_bytes([v[0], v[1]]))
+                    .as_chunks::<2>()
+                    .0
+                    .iter()
+                    .map(|v| i16::from_le_bytes(*v))
                     .collect();
             }
         }

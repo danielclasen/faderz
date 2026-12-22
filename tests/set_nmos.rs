@@ -1298,7 +1298,9 @@ fn carried(
                     // Planar legs: ch1 panned to the centre adds about
                     // 0.35 to each leg's mean, ch2 nothing.
                     let dc = buf
-                        .chunks_exact(B as usize)
+                        .as_chunks::<{ B as usize }>()
+                        .0
+                        .iter()
                         .map(|leg| leg.iter().sum::<f32>() / B as f32)
                         .fold(0.0f32, |m, v| m.max(v.abs()));
                     if dc > 0.05 && c.ch1.is_none() {
