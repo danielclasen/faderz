@@ -70,7 +70,7 @@ RUN --mount=type=cache,target=/usr/local/cargo/registry \
 # The slim variant of the Debian release the builder and foldz use: the
 # binary needs glibc and libgcc_s, and the libmxl it loads libstdc++6,
 # which the image ships for apt.
-FROM debian:trixie-20261027-slim@sha256:f6b08b09a05725f9431502d3b5714f5c4576e82c1a84fa1debe0c24a7e0c3ec4
+FROM debian:trixie-20261123-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0
 
 SHELL ["/bin/bash", "-euo", "pipefail", "-c"]
 
