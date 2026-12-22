@@ -16,7 +16,7 @@ permissions:
   contents: read
 
 env:
-  BUILDER: ghcr.io/danielclasen/samplez-builder:latest@sha256:d7133a4fae3935bd022a07b9eaa9d0f37752a666ec25e99d6e5687fbc12ce47e
+  BUILDER: ghcr.io/danielclasen/samplez-builder:latest@sha256:c44273b68c76944c1356bea98813fa83efa9735b807191949b3f6fc391a3b461
 
 # Every job's timeout is about twice its longest normal run, a run on
 # main that builds its cargo cache from nothing included, so a hung job
