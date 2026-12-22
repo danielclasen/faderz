@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.9](https://github.com/danielclasen/faderz/compare/faderz-bridge-v0.4.8...faderz-bridge-v0.4.9) (2026-12-22)
+
+
+### Bug Fixes
+
+* **deps:** update ghcr.io/danielclasen/samplez-builder:latest docker digest to f3856ad ([#248](https://github.com/danielclasen/faderz/issues/248)) ([989bbc4](https://github.com/danielclasen/faderz/commit/989bbc4a9017267f8b2a3037d6df9303a5e1edd9))
+
 ## [0.4.8](https://github.com/danielclasen/faderz/compare/faderz-bridge-v0.4.7...faderz-bridge-v0.4.8) (2026-12-09)
 
 
