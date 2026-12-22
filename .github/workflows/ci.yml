@@ -43,7 +43,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 22.24.0
+          node-version: 26.15.1
           cache: npm
           cache-dependency-path: web/package-lock.json
       - run: npm ci
@@ -68,7 +68,7 @@ jobs:
           restore-keys: ${{ github.ref != 'refs/heads/main' && 'cargo-rust-' || '' }}
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 22.24.0
+          node-version: 26.15.1
           cache: npm
           cache-dependency-path: web/package-lock.json
       - run: npm ci
@@ -130,7 +130,7 @@ jobs:
           restore-keys: ${{ github.ref != 'refs/heads/main' && 'cargo-build-' || '' }}
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 22.24.0
+          node-version: 26.15.1
           cache: npm
           cache-dependency-path: web/package-lock.json
       - run: npm ci
@@ -417,7 +417,7 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 22.24.0
+          node-version: 26.15.1
           cache: npm
           cache-dependency-path: web/package-lock.json
       - run: npm ci
@@ -468,7 +468,7 @@ jobs:
       - run: chmod +x ../target/debug/faderz
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
-          node-version: 22.24.0
+          node-version: 26.15.1
           cache: npm
           cache-dependency-path: web/package-lock.json
       - run: npm ci
