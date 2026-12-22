@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.8.2](https://github.com/danielclasen/faderz/compare/v0.8.1...v0.8.2) (2026-12-22)
+
+
+### Bug Fixes
+
+* **deps:** update fonts to v5.3.1 ([#258](https://github.com/danielclasen/faderz/issues/258)) ([a5f4251](https://github.com/danielclasen/faderz/commit/a5f42513b21d8709f55c5dd83c1e0500ee5b2aaf))
+
 ## [0.8.1](https://github.com/danielclasen/faderz/compare/v0.8.0...v0.8.1) (2026-12-22)
 
 
