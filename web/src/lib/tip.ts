@@ -135,6 +135,7 @@ export const tip: Action<HTMLElement, string> = (node, text) => {
   node.addEventListener('keydown', key);
   return {
     update(next: string) {
+      if (node.dataset['tip'] === next) return;
       node.dataset['tip'] = next;
       if (owner === node) {
         if (next) show(node);
