@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.9.0](https://github.com/danielclasen/faderz/compare/v0.8.3...v0.9.0) (2026-12-23)
+
+
+### ⚠ BREAKING CHANGES
+
+* **deps:** replicas of this release and of earlier ones refuse each other, so do not roll it out: make sure every replica's volume outlives its pod (no emptyDir, no whenScaled: Delete), or the state is lost, then scale the StatefulSet to 0, wait until every pod is gone, change the version and scale back up, for a rollback too; the outputs are silent meanwhile.
+
+### Features
+
+* **deps:** take samplez v0.31.0 and openraft 0.10 by a full stop ([#274](https://github.com/danielclasen/faderz/issues/274)) ([f20f808](https://github.com/danielclasen/faderz/commit/f20f808a56604e695b7db70a810cb6facaf971a3))
+
 ## [0.8.3](https://github.com/danielclasen/faderz/compare/v0.8.2...v0.8.3) (2026-12-22)
 
 
