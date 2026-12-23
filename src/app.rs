@@ -9,9 +9,11 @@ use std::sync::{Arc, Mutex};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
 use futures_util::future::BoxFuture;
+use openraft::async_runtime::WatchReceiver as _;
 use samplez_replica::Replica;
 use samplez_replica::entry::{NodeId, SessionKey};
 use samplez_replica::membership;
+use samplez_replica::raft_types::RaftMetrics;
 use samplez_replica::state_machine::StateMachine;
 use samplez_service::config::AuthMode;
 use samplez_service::metrics::{Counter, Metrics};
@@ -278,7 +280,7 @@ pub fn build() -> Value {
 /// embedded at build time: `GET /about` serves it as it is.
 pub const CHANGELOG: &str = include_str!("../CHANGELOG.md");
 
-/// Whether replica `me` hears replica `id` of its set. With contact
+/// Whether this replica hears replica `id` of its set. With contact
 /// running: contact holds a majority and has had a report from `id`
 /// directly within its window, `window`. Not whether contact holds `id`
 /// silent: for one window after contact is regained no peer is silent,
@@ -288,13 +290,16 @@ pub const CHANGELOG: &str = include_str!("../CHANGELOG.md");
 /// without a heartbeat); the leader hears a follower whose matched log is
 /// within [`REPLICATION_LAG`] entries of its own and that has matched all
 /// of it within [`CAUGHT_UP_WINDOW`] (`caught_up` holds when it last
-/// did).
+/// did). A leader no quorum acknowledges appends nothing, so every
+/// stopped follower would match its log for good: it hears a follower
+/// only while `counted`, samplez's answer to whether it still leads a
+/// quorum.
 fn hears(
     id: NodeId,
-    me: NodeId,
+    counted: bool,
     contact: Option<&samplez_replica::contact::Metrics>,
     window: Duration,
-    metrics: &openraft::RaftMetrics<NodeId, openraft::BasicNode>,
+    metrics: &RaftMetrics,
     caught_up: &mut BTreeMap<NodeId, Instant>,
     now: Instant,
 ) -> bool {
@@ -303,14 +308,15 @@ fn hears(
             && (contact.peers.iter())
                 .any(|p| p.node == id && p.last_report_age.is_some_and(|age| age <= window));
     }
-    if metrics.current_leader == Some(me) {
+    if metrics.current_leader == Some(metrics.id) {
         let matched = (metrics.replication.as_ref())
             .and_then(|r| r.get(&id).copied().flatten())
             .map(|log| log.index);
         if matched.is_some() && matched == metrics.last_log_index {
             caught_up.insert(id, now);
         }
-        return within_lag(matched, metrics.last_log_index)
+        return counted
+            && within_lag(matched, metrics.last_log_index)
             && (caught_up.get(&id)).is_some_and(|&t| now.duration_since(t) < CAUGHT_UP_WINDOW);
     }
     metrics.current_leader == Some(id)
@@ -431,7 +437,7 @@ impl App {
         if self.members.is_empty() {
             return json!([own]);
         }
-        let metrics = self.replica.raft().metrics().borrow().clone();
+        let metrics = self.replica.raft().metrics().borrow_watched().clone();
         let contact = self.contact_metrics();
         let me = self.replica.id();
         let voters: Vec<NodeId> = metrics.membership_config.membership().voter_ids().collect();
@@ -445,7 +451,7 @@ impl App {
         let (up, quorum) = listing(&voters, me, info.ready, &mut heard, now, |id| {
             hears(
                 id,
-                me,
+                info.commitable,
                 contact.as_ref(),
                 self.contact_window,
                 &metrics,

@@ -450,6 +450,9 @@ A liveness probe on `/healthz` restarts a pod of a set without an `mxl`
 section over and over, so such a set takes none. In a rollout, a new
 pod waiting for its hand-over fails `/readyz` until it commits, so a
 release that never commits stops the StatefulSet at its first new pod.
+A release that raises the raft version takes a full stop of the set
+instead of a rollout
+([CONFIGURATION.md](CONFIGURATION.md#a-release-that-raises-the-raft-version)).
 Readiness in a set is in
 [samplez's REPLICAS.md](https://github.com/danielclasen/samplez/blob/main/docs/REPLICAS.md).
 

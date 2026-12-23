@@ -17,6 +17,7 @@ use common::registry::{self, Seen, Shared};
 use common::*;
 use faderz::config::Config;
 use faderz::server::{Server, SetParts};
+use openraft::async_runtime::WatchReceiver as _;
 use samplez::InputState;
 use samplez::blocks::{Kind, Range};
 use samplez_mxl::input::{Generation, GroupWait, InputConfig, Outcome, SlotState, Timing};
@@ -1198,7 +1199,7 @@ fn states(nodes: &[Option<Node>]) -> String {
             continue;
         };
         let replica = &node.server.app.replica;
-        let raft = replica.raft().metrics().borrow().clone();
+        let raft = replica.raft().metrics().borrow_watched().clone();
         let engine = node.server.audio.as_ref().unwrap().engine();
         out += &format!(
             "\nreplica {n}: {:?} {:?} applied {:?}, inputs {:?}, outputs {:?}",
@@ -1425,6 +1426,29 @@ fn a_replica_down_while_a_channel_is_detached_writes_none_of_it_on_its_return() 
     }
 }
 
+/// A set of three starts as one voter until the third replica runs: that
+/// voter is its own quorum, so it registers the Node and keeps it
+/// registered, though no other replica answers it.
+#[test]
+fn the_first_voter_of_a_set_keeps_the_node_registered_alone() {
+    let _one = ONE_SET.lock().unwrap_or_else(|e| e.into_inner());
+    let (registry, addr) = registry::start();
+    let (set, listeners) = Set::new("alone", addr, None);
+    let mut listeners = listeners.into_iter();
+    let nodes = [0, 1].map(|n| Some(set.start(n, listeners.next())));
+    let start = Instant::now();
+    let registered = until(30, || heartbeats(&heard(&registry, 0, start)) > 0);
+    assert!(registered, "not registered: {}", states(&nodes));
+    let [first, second] = nodes;
+    second.unwrap().kill();
+    std::thread::sleep(Duration::from_secs(3));
+    let since = Instant::now();
+    let kept = until(5, || heartbeats(&heard(&registry, 0, since)) >= 2);
+    let nodes = [first];
+    assert!(kept, "no heartbeats any more: {}", states(&nodes));
+    nodes.into_iter().flatten().for_each(Node::kill);
+}
+
 /// The version of every resource replica `n`'s Node API serves, by id.
 fn versions(nodes: &[Option<Node>], n: usize) -> BTreeMap<String, String> {
     let mut versions = BTreeMap::new();
@@ -1615,21 +1639,25 @@ fn every_replica_serves_the_versions_the_registry_holds() {
     for n in (0..REPLICAS).filter(|&n| n != rebuilt) {
         let node = node(&nodes, n);
         let raft = node.server.app.replica.raft().clone();
-        let applied = raft.metrics().borrow().last_applied.map(|l| l.index);
+        let applied = raft
+            .metrics()
+            .borrow_watched()
+            .last_applied
+            .map(|l| l.index);
         node.runtime
             .block_on(raft.trigger().snapshot())
             .expect("a snapshot triggered");
         let taken = until(10, || {
-            raft.metrics().borrow().snapshot.map(|l| l.index) >= applied
+            raft.metrics().borrow_watched().snapshot.map(|l| l.index) >= applied
         });
         assert!(taken, "replica {n} took no snapshot");
-        let upto = raft.metrics().borrow().snapshot.unwrap().index;
+        let upto = raft.metrics().borrow_watched().snapshot.unwrap().index;
         node.runtime
             .block_on(raft.trigger().purge_log(upto))
             .expect("a purge triggered");
         let purged = until(10, || {
             raft.metrics()
-                .borrow()
+                .borrow_watched()
                 .purged
                 .is_some_and(|l| l.index >= upto)
         });

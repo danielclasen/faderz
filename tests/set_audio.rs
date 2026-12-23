@@ -17,6 +17,7 @@ use common::*;
 use faderz::audio::Audio;
 use faderz::config::Config;
 use faderz::server::{Server, SetParts};
+use openraft::async_runtime::WatchReceiver as _;
 use samplez::blocks::{Kind, Range};
 use samplez_mxl::input::{Generation, GroupWait, InputConfig, Outcome, SlotState, Timing};
 use samplez_mxl::time;
@@ -1422,10 +1423,10 @@ fn replicas_write_equal_audio_and_a_restarted_one_catches_up() {
             .replica
             .raft()
             .metrics()
-            .borrow()
+            .borrow_watched()
             .clone();
         let m = raft.membership_config.membership().clone();
-        (m.voter_ids().count(), m.learner_ids().count())
+        (m.voter_ids().count(), m.non_write_voter_ids().count())
     };
     // The set forms with the first replica alone, and grows by two
     // voters at once, never to an even count: with two of three running,
@@ -1595,7 +1596,7 @@ fn states(nodes: &[Option<Node>]) -> String {
             continue;
         };
         let replica = &node.server.app.replica;
-        let raft = replica.raft().metrics().borrow().clone();
+        let raft = replica.raft().metrics().borrow_watched().clone();
         let engine = node.server.audio.as_ref().unwrap().engine();
         let k = Outputs::now() + 40;
         out += &format!(
@@ -3121,7 +3122,7 @@ fn a_replica_replaying_the_whole_log_writes_what_its_peers_write() {
             .replica
             .raft()
             .metrics()
-            .borrow()
+            .borrow_watched()
             .clone();
         raft.membership_config.membership().voter_ids().count()
     };
@@ -4165,21 +4166,25 @@ fn a_replica_rebuilt_mid_crossfade_writes_what_its_peers_write() {
     for n in (0..REPLICAS).filter(|&n| n != killed) {
         let node = node(&nodes, n);
         let raft = node.server.app.replica.raft().clone();
-        let applied = raft.metrics().borrow().last_applied.map(|l| l.index);
+        let applied = raft
+            .metrics()
+            .borrow_watched()
+            .last_applied
+            .map(|l| l.index);
         node.runtime
             .block_on(raft.trigger().snapshot())
             .expect("a snapshot triggered");
         let taken = until(10, || {
-            raft.metrics().borrow().snapshot.map(|l| l.index) >= applied
+            raft.metrics().borrow_watched().snapshot.map(|l| l.index) >= applied
         });
         assert!(taken, "replica {n} took no snapshot past the recall");
-        let upto = raft.metrics().borrow().snapshot.unwrap().index;
+        let upto = raft.metrics().borrow_watched().snapshot.unwrap().index;
         node.runtime
             .block_on(raft.trigger().purge_log(upto))
             .expect("a purge triggered");
         let purged = until(10, || {
             raft.metrics()
-                .borrow()
+                .borrow_watched()
                 .purged
                 .is_some_and(|l| l.index >= upto)
         });
