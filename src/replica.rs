@@ -10,12 +10,8 @@ use std::sync::Arc;
 use std::time::Duration;
 
 use futures_util::future::BoxFuture;
-use openraft::error::{InstallSnapshotError, RPCError, RaftError, Unreachable};
-use openraft::network::{RPCOption, RaftNetwork, RaftNetworkFactory};
-use openraft::raft::{
-    AppendEntriesRequest, AppendEntriesResponse, InstallSnapshotRequest, InstallSnapshotResponse,
-    VoteRequest, VoteResponse,
-};
+use openraft::error::{ReplicationClosed, Unreachable};
+use openraft::network::{RPCOption, RaftNetworkFactory, RaftNetworkV2};
 use openraft::{BasicNode, ServerState};
 use samplez_replica::bootstrap::{self, Bootstrap, Markers, Volume};
 use samplez_replica::dedup::Limits;
@@ -24,6 +20,10 @@ use samplez_replica::log_store::Store;
 use samplez_replica::membership::Slot;
 use samplez_replica::net::{Network, Pool};
 use samplez_replica::peer::{PeerClient, PeerReply, PeerRequest};
+use samplez_replica::raft_types::{
+    AppendRequest, AppendResult, RpcError, Snapshot, SnapshotResponse, StreamingError, Vote,
+    VoteRequest, VoteResponse,
+};
 use samplez_replica::state_machine::Factory;
 use samplez_replica::{Estimate, Replica, Settings, TypeConfig, raft_config};
 use serde::{Deserialize, Serialize};
@@ -112,8 +112,7 @@ pub fn tai_samples() -> u64 {
 }
 
 /// Opens the state in `dir`, an empty one built by `mixer`, a set of one
-/// voter, and waits until it leads, which a lone voter does once its
-/// election timeout passed.
+/// voter, and waits until it leads.
 ///
 /// # Errors
 ///
@@ -236,8 +235,8 @@ pub async fn start_set(
 /// The network of a set of one: there is no peer to reach.
 struct Lone;
 
-fn unreachable<E: std::error::Error>() -> RPCError<NodeId, BasicNode, E> {
-    RPCError::Unreachable(Unreachable::new(&io::Error::other(
+fn unreachable() -> RpcError {
+    RpcError::Unreachable(Unreachable::new(&io::Error::other(
         "a set of one has no peers",
     )))
 }
@@ -250,31 +249,32 @@ impl RaftNetworkFactory<TypeConfig> for Lone {
     }
 }
 
-impl RaftNetwork<TypeConfig> for Lone {
+impl RaftNetworkV2<TypeConfig> for Lone {
+    type SnapshotData = Vec<u8>;
+
     async fn append_entries(
         &mut self,
-        _rpc: AppendEntriesRequest<TypeConfig>,
+        _rpc: AppendRequest,
         _option: RPCOption,
-    ) -> Result<AppendEntriesResponse<NodeId>, RPCError<NodeId, BasicNode, RaftError<NodeId>>> {
+    ) -> Result<AppendResult, RpcError> {
         Err(unreachable())
     }
 
-    async fn install_snapshot(
+    async fn full_snapshot(
         &mut self,
-        _rpc: InstallSnapshotRequest<TypeConfig>,
+        _vote: Vote,
+        _snapshot: Snapshot,
+        _cancel: impl Future<Output = ReplicationClosed> + Send + 'static,
         _option: RPCOption,
-    ) -> Result<
-        InstallSnapshotResponse<NodeId>,
-        RPCError<NodeId, BasicNode, RaftError<NodeId, InstallSnapshotError>>,
-    > {
-        Err(unreachable())
+    ) -> Result<SnapshotResponse, StreamingError> {
+        Err(unreachable().into())
     }
 
     async fn vote(
         &mut self,
-        _rpc: VoteRequest<NodeId>,
+        _rpc: VoteRequest,
         _option: RPCOption,
-    ) -> Result<VoteResponse<NodeId>, RPCError<NodeId, BasicNode, RaftError<NodeId>>> {
+    ) -> Result<VoteResponse, RpcError> {
         Err(unreachable())
     }
 }

@@ -58,6 +58,11 @@ protocol versions (`samplez::COMPUTE_VERSION`,
 (`Product::DERIVATION_VERSION`, `DERIVATION_VERSION` in `src/state.rs`).
 `rollout::key::<Mixer>` hashes them with the configuration.
 
+- samplez's raft version (`samplez_replica::net::RAFT_VERSION`) is no
+  part of the key: replicas of two raft versions exchange nothing, so a
+  release that raises it does not roll. Every replica stops before the
+  first one starts on it, and for a rollback too
+  (`docs/CONFIGURATION.md`, "A release that raises the raft version").
 - A release that raises none of them rolls pod by pod with no gap in
   the output, old and new replicas running as peers. A raised one
   changes the key, and the rollout hands over at the first new pod:
@@ -78,8 +83,8 @@ protocol versions (`samplez::COMPUTE_VERSION`,
   audio replica commits.
 - The roll brake: a release that never commits never turns a pod
   ready, so the StatefulSet stops at its first new pod.
-- A samplez bump can raise compute or protocol on its own; its
-  changelog says so.
+- A samplez bump can raise compute, protocol or the raft version on its
+  own; its changelog says so.
 - Raise the derivation version for any change in how a command
   applies, in target derivation, in save or load, or in the state's
   saved encoding, and for nothing else. Any change to `apply`, target
@@ -141,6 +146,12 @@ The release that orders selections through the log runs at
 `DERIVATION_VERSION` 14 (from 13): the log carries `select` and
 `deselect` commands, which a replica at 13 cannot apply. Its roll is a
 hand-over.
+
+The release that takes samplez v0.31.0 does not roll: it runs at raft
+version 2 (from 1, openraft 0.9), which takes a full stop of the set.
+`samplez::COMPUTE_VERSION` stays 3, `samplez_replica::PROTOCOL` 8 and
+`DERIVATION_VERSION` 14, so the key does not change and does not tell
+the two apart.
 
 ## Build and test
 

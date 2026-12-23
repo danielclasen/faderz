@@ -16,14 +16,14 @@ fn a_follower_within_the_lag_window_is_heard() {
 /// dropped the name (the leader went silent).
 #[test]
 fn the_leader_is_heard_while_raft_names_it() {
-    let mut m = openraft::RaftMetrics::new_initial(1);
+    let mut m = RaftMetrics::new_initial(1);
     let mut seen = BTreeMap::new();
     let now = Instant::now();
     m.current_leader = Some(2);
-    assert!(hears(2, 1, None, W, &m, &mut seen, now));
-    assert!(!hears(3, 1, None, W, &m, &mut seen, now));
+    assert!(hears(2, true, None, W, &m, &mut seen, now));
+    assert!(!hears(3, true, None, W, &m, &mut seen, now));
     m.current_leader = None;
-    assert!(!hears(2, 1, None, W, &m, &mut seen, now));
+    assert!(!hears(2, true, None, W, &m, &mut seen, now));
 }
 
 /// A replica the contact layer holds silent for a sample stays up, so
@@ -146,12 +146,12 @@ fn contact(in_contact: bool, peers: &[Peer]) -> samplez_replica::contact::Metric
 /// that never reported is not heard.
 #[test]
 fn a_peer_is_heard_while_its_last_report_is_within_the_window() {
-    let m = openraft::RaftMetrics::new_initial(1);
+    let m = RaftMetrics::new_initial(1);
     let mut seen = BTreeMap::new();
     let now = Instant::now();
     let ms = Duration::from_millis;
     let mut heard =
-        |c: &samplez_replica::contact::Metrics| hears(2, 1, Some(c), W, &m, &mut seen, now);
+        |c: &samplez_replica::contact::Metrics| hears(2, true, Some(c), W, &m, &mut seen, now);
     assert!(heard(&contact(true, &[(2, 9, false, Some(ms(1)))])));
     assert!(heard(&contact(true, &[(2, 9, false, Some(W))])));
     // Reported since the last tick, which has not cleared the silence.
@@ -169,7 +169,7 @@ fn a_peer_is_heard_while_its_last_report_is_within_the_window() {
 /// healthy and commitable for [`DOWN_AFTER`] more.
 #[test]
 fn a_stopped_peer_stays_down_when_contact_is_regained() {
-    let m = openraft::RaftMetrics::new_initial(1);
+    let m = RaftMetrics::new_initial(1);
     let mut seen = BTreeMap::new();
     let mut heard = BTreeMap::new();
     let voters = [1, 2, 3];
@@ -177,7 +177,7 @@ fn a_stopped_peer_stays_down_when_contact_is_regained() {
     let ms = Duration::from_millis;
     let mut list = |at: Instant, c: samplez_replica::contact::Metrics| {
         let (up, quorum) = listing(&voters, 1, true, &mut heard, at, |id| {
-            hears(id, 1, Some(&c), W, &m, &mut seen, at)
+            hears(id, true, Some(&c), W, &m, &mut seen, at)
         });
         (up[&2], quorum)
     };
@@ -228,33 +228,65 @@ fn a_stopped_peer_stays_down_when_contact_is_regained() {
 /// log for the window, though it still trails by little.
 #[test]
 fn a_follower_that_stops_catching_up_is_not_heard() {
-    let mut m = openraft::RaftMetrics::new_initial(1);
+    let mut m = RaftMetrics::new_initial(1);
     let mut seen = BTreeMap::new();
-    let at = |index| openraft::LogId::new(openraft::CommittedLeaderId::new(1, 1), index);
+    let leader = CommittedLeaderId {
+        term: 1,
+        node_id: 1,
+    };
+    let at = |index| LogId::new(leader, index);
     let t0 = Instant::now();
     m.current_leader = Some(1);
     m.last_log_index = Some(100);
     m.replication = Some(BTreeMap::from([(2, Some(at(100))), (3, Some(at(10)))]));
-    assert!(hears(2, 1, None, W, &m, &mut seen, t0));
-    assert!(!hears(3, 1, None, W, &m, &mut seen, t0), "far behind");
+    assert!(hears(2, true, None, W, &m, &mut seen, t0));
+    assert!(!hears(3, true, None, W, &m, &mut seen, t0), "far behind");
     m.last_log_index = Some(105);
     m.replication = Some(BTreeMap::from([(2, Some(at(100)))]));
     assert!(hears(
         2,
-        1,
+        true,
         None,
         W,
         &m,
         &mut seen,
         t0 + Duration::from_secs(1)
     ));
-    assert!(!hears(2, 1, None, W, &m, &mut seen, t0 + CAUGHT_UP_WINDOW));
+    assert!(!hears(
+        2,
+        true,
+        None,
+        W,
+        &m,
+        &mut seen,
+        t0 + CAUGHT_UP_WINDOW
+    ));
+}
+
+/// A leader no quorum acknowledges refuses writes before they reach its
+/// log, so a stopped follower keeps matching all of it: such a leader
+/// hears none.
+#[test]
+fn a_leader_without_a_quorum_hears_no_follower() {
+    let mut m = RaftMetrics::new_initial(1);
+    let mut seen = BTreeMap::new();
+    let leader = CommittedLeaderId {
+        term: 1,
+        node_id: 1,
+    };
+    m.current_leader = Some(1);
+    m.last_log_index = Some(100);
+    m.replication = Some(BTreeMap::from([(2, Some(LogId::new(leader, 100)))]));
+    let now = Instant::now();
+    assert!(hears(2, true, None, W, &m, &mut seen, now));
+    assert!(!hears(2, false, None, W, &m, &mut seen, now));
 }
 use crate::contract::{check, contract};
 use crate::replica;
 use crate::shape::Shape;
 use crate::state::{Action, Command, Control};
 use samplez_replica::entry::Body;
+use samplez_replica::raft_types::{CommittedLeaderId, LogId};
 use samplez_service::replica::Begin;
 use samplez_service::ws::{ClientQueue, Popped};
 use samplez_service::{Owner, Role};

@@ -26,6 +26,7 @@ use axum::http::{HeaderName, HeaderValue, StatusCode, header};
 use axum::middleware::Next;
 use axum::response::{IntoResponse, Response};
 use openraft::ServerState;
+use openraft::async_runtime::WatchReceiver as _;
 use samplez_mxl::{Instance, MxlApi};
 use samplez_nmos::uuid::Uuid;
 use samplez_nmos::{
@@ -59,9 +60,6 @@ const FIRE_TICK: Duration = Duration::from_millis(20);
 /// How long a scheduled activation that did not fire waits for the next
 /// try.
 const FIRE_RETRY: Duration = Duration::from_secs(1);
-/// The longest since a quorum acknowledged the leader for it to register
-/// the Node: a leader cut off from the others stops within it.
-const QUORUM_FRESH: u64 = 1_000;
 /// How often a registering leader checks it still leads.
 const LEAD_CHECK: Duration = Duration::from_millis(100);
 /// How much longer than its own work a forwarded request may take.
@@ -555,7 +553,7 @@ impl Node {
         let Some(replica) = self.replica.upgrade() else {
             return Err(());
         };
-        let m = replica.raft().metrics().borrow().clone();
+        let m = replica.raft().metrics().borrow_watched().clone();
         let Some(leader) = m.current_leader else {
             return Err(());
         };
@@ -727,6 +725,16 @@ impl Node {
         revision
     }
 
+    /// Whether this replica leads and a quorum still acknowledges it: a
+    /// leader cut off from the others stays one until it hears of a newer
+    /// term.
+    async fn leads_a_quorum(&self) -> bool {
+        let Some(replica) = self.replica.upgrade() else {
+            return false;
+        };
+        leading(&replica) && replica.quorum().await
+    }
+
     /// Runs the registration while this replica leads; the new leader
     /// registers the same Node.
     async fn register(&self) {
@@ -734,20 +742,9 @@ impl Node {
             return;
         };
         let mut metrics = replica.raft().metrics();
-        let id = replica.id();
         drop(replica);
-        let alone = self.voters == 1;
-        // A leader cut off from the others keeps its state until it hears
-        // of a newer term; the quorum's acknowledgements stop at once.
-        let leads = |m: &openraft::RaftMetrics<_, _>| {
-            m.state == ServerState::Leader
-                && m.current_leader == Some(id)
-                && (alone
-                    || m.millis_since_quorum_ack
-                        .is_some_and(|ms| ms < QUORUM_FRESH))
-        };
         loop {
-            if !leads(&metrics.borrow_and_update()) {
+            if !self.leads_a_quorum().await {
                 let changed = tokio::time::timeout(LEAD_CHECK, metrics.changed()).await;
                 if matches!(changed, Ok(Err(_))) {
                     return;
@@ -763,7 +760,7 @@ impl Node {
             let lost = async {
                 loop {
                     let changed = tokio::time::timeout(LEAD_CHECK, metrics.changed()).await;
-                    if matches!(changed, Ok(Err(_))) || !leads(&metrics.borrow_and_update()) {
+                    if matches!(changed, Ok(Err(_))) || !self.leads_a_quorum().await {
                         return;
                     }
                 }
@@ -791,7 +788,7 @@ impl Drop for Node {
 
 /// Whether `replica` leads its set now.
 fn leading(replica: &Replica<Mixer>) -> bool {
-    let m = replica.raft().metrics().borrow().clone();
+    let m = replica.raft().metrics().borrow_watched().clone();
     m.state == ServerState::Leader && m.current_leader == Some(replica.id())
 }
 

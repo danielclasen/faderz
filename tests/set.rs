@@ -11,6 +11,7 @@ use std::time::Duration;
 use faderz::config::Config;
 use faderz::server::{Server, SetParts};
 use futures_util::{SinkExt, StreamExt};
+use openraft::async_runtime::WatchReceiver as _;
 use serde_json::{Value, json};
 use tokio::net::TcpStream;
 use tokio::sync::mpsc;
@@ -550,7 +551,9 @@ async fn a_control_request_reaches_the_holder_on_another_replica() {
 /// pods have, with the leader among them. A set without an engine has
 /// raft's view alone: the leader hears a follower that has matched its
 /// log, so one stopped is listed down once the log has moved on without
-/// it, and the other two still hold the quorum.
+/// it, and the other two still hold the quorum. With both others stopped
+/// the leader appends nothing any more and still lists them down, itself
+/// not commitable.
 #[tokio::test(flavor = "multi_thread", worker_threads = 4)]
 async fn the_leader_lists_every_replica_and_one_stopped_as_down() {
     let at = scratch("members");
@@ -652,13 +655,39 @@ async fn the_leader_lists_every_replica_and_one_stopped_as_down() {
             "the quorum holds with two of three: {listed}"
         );
     }
+
+    // An entry of the writer's session still on its way when the other
+    // stops would move the log on: the leader is idle first.
+    drop(writer);
+    tokio::time::sleep(Duration::from_secs(2)).await;
+    let leader = (servers.iter())
+        .position(|s| replica_info_sync(s)["role"] == "leader")
+        .expect("a leader");
+    let last = servers.remove(leader);
+    servers.remove(0).stop().await;
+    let own = json!(last.app.replica_ref()["id"]);
+    let deadline = tokio::time::Instant::now() + Duration::from_secs(15);
+    loop {
+        listed = last.app.replicas();
+        let alone = (listed.as_array().unwrap().iter())
+            .all(|r| r["commitable"] == false && (r["id"] == own || r["healthy"] == false));
+        if alone {
+            break;
+        }
+        assert!(
+            tokio::time::Instant::now() < deadline,
+            "{own} alone lists the stopped replicas up 15 s on: {listed}"
+        );
+        tokio::time::sleep(Duration::from_millis(200)).await;
+    }
+    servers.push(last);
     for server in servers {
         server.stop().await;
     }
 }
 
 fn replica_info_sync(server: &Server) -> Value {
-    let info = server.app.replica.raft().metrics().borrow().clone();
+    let info = server.app.replica.raft().metrics().borrow_watched().clone();
     let role = if info.current_leader == Some(server.app.replica.id()) {
         "leader"
     } else {

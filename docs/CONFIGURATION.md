@@ -217,9 +217,10 @@ majority of the voters is. Without an engine there is no contact and
 only raft's view: a follower vouches for the leader alone, for as long
 as raft names one, and the leader for a follower whose matched log is
 within 16 entries of its own and that has matched all of it within the
-last 3 s. Either way another replica is listed healthy until it has
-gone unheard for 1 s, and the majority a replica's own commitable needs
-counts the replicas heard now.
+last 3 s. A leader that is not the only voter vouches for none once no
+quorum has acknowledged it for about 3.6 s. Either way another replica
+is listed healthy until it has gone unheard for 1 s, and the majority a
+replica's own commitable needs counts the replicas heard now.
 
 ### Engines in a set
 
@@ -243,7 +244,61 @@ protocol versions, faderz's derivation version
 `engine` settings and each channel's flow channel selection; the member
 flows are left out. A release that raises none of the three versions
 rolls pod by pod with no gap in the output; one that raises any rolls
-as a hand-over at the first new pod, hitless.
+as a hand-over at the first new pod, hitless. Neither holds for a
+release that raises the raft version, which the key leaves out.
+
+### A release that raises the raft version
+
+Replicas of two raft versions refuse each other, so such a release
+cannot roll into a running set. The changelog marks it as breaking.
+Releases up to faderz 0.8.3 run raft version 1, later ones 2.
+
+With every replica stopped, only the volumes hold the state, so each
+replica's `replica.dataDir` must outlive its pod. Check before step 1:
+
+- An `emptyDir` goes with its pod. A set on it survives a rolling
+  update, as each new pod takes the state from the others, but not a
+  full stop. Move it to persistent volumes first, on the version it
+  runs, one replica at a time: a replica on an empty volume joins and
+  takes the state.
+- A StatefulSet whose `persistentVolumeClaimRetentionPolicy` has
+  `whenScaled: Delete` deletes the claims in step 1. Set it to `Retain`
+  first.
+
+faderz has no export and import of the state: without the volumes it is
+lost, scenes included. The marker ConfigMap then still names the old
+set, and no replica starts a new one until it is deleted.
+
+To upgrade, and to go back:
+
+1. Scale the StatefulSet to 0 and wait until every pod is gone. The
+   outputs are silent from here.
+2. Change the image version.
+3. Scale back to the full count. Keep the volumes and the marker
+   ConfigMap: the set goes on from its state.
+
+The outputs stay silent until a majority of the replicas run, have
+elected a leader and commit. How long that takes has not been measured;
+at the default timers the election alone takes about a second, and up to
+about 2.5 s when its first tries are refused. A set of one stops for any
+update and needs nothing more.
+
+A rolling update started by mistake shows as:
+
+- the new replica logging `the peer runs another raft version` at ERROR,
+  once per peer;
+- `samplez_replica_raft_version_refused` above 0 on its `/metrics`;
+- its `/readyz` failing for good, which stops the rollout at that pod
+  while the old replicas play on. In a set without an `mxl` section the
+  new pod reads ready on a volume it kept, so nothing stops the rollout.
+
+With an `mxl` section, set the old version again and delete the pod that
+is not ready, or go on with the full stop. Without one, let the rollout
+finish: on volumes that outlive their pods no acknowledged write is
+lost, and the set takes none while the majority moves over. Never
+force-delete a pod whose process may still run, and delete neither
+volumes nor the marker. What happens as the majority moves over is in
+[samplez's REPLICAS.md](https://github.com/danielclasen/samplez/blob/v0.31.0/docs/REPLICAS.md#changing-the-raft-version).
 
 ### Apply lead
 
