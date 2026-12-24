@@ -1002,9 +1002,9 @@ dependencies = [
 
 [[package]]
 name = "hyper-util"
-version = "0.1.21"
+version = "0.1.22"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "ddc03d96684f9226b8a787cdb71488417b53ab5ea8fdb1dac946cb9431cc8bff"
+checksum = "94af64f0498600fb68aac31ebe9a148489f3f12b989fc22072be2b82368e268a"
 dependencies = [
  "base64 0.23.1",
  "bytes",
@@ -1019,6 +1019,7 @@ dependencies = [
  "percent-encoding",
  "pin-project-lite",
  "socket2",
+ "sync_wrapper",
  "tokio",
  "tower-service",
  "tracing",
@@ -2121,8 +2122,8 @@ dependencies = [
 
 [[package]]
 name = "samplez"
-version = "0.31.0"
-source = "git+https://github.com/danielclasen/samplez?tag=v0.31.0#63a73089864a5db4f96c43e5ef34eff7f3365763"
+version = "0.31.1"
+source = "git+https://github.com/danielclasen/samplez?tag=v0.31.1#51c4b4364d110a4e26d35401d5be6bfe9fd5e5cd"
 dependencies = [
  "libc",
  "mxl-sys",
@@ -2136,8 +2137,8 @@ dependencies = [
 
 [[package]]
 name = "samplez-dsp"
-version = "0.31.0"
-source = "git+https://github.com/danielclasen/samplez?tag=v0.31.0#63a73089864a5db4f96c43e5ef34eff7f3365763"
+version = "0.31.1"
+source = "git+https://github.com/danielclasen/samplez?tag=v0.31.1#51c4b4364d110a4e26d35401d5be6bfe9fd5e5cd"
 dependencies = [
  "libm",
  "serde",
@@ -2145,8 +2146,8 @@ dependencies = [
 
 [[package]]
 name = "samplez-mxl"
-version = "0.31.0"
-source = "git+https://github.com/danielclasen/samplez?tag=v0.31.0#63a73089864a5db4f96c43e5ef34eff7f3365763"
+version = "0.31.1"
+source = "git+https://github.com/danielclasen/samplez?tag=v0.31.1#51c4b4364d110a4e26d35401d5be6bfe9fd5e5cd"
 dependencies = [
  "mxl",
  "mxl-sys",
@@ -2155,8 +2156,8 @@ dependencies = [
 
 [[package]]
 name = "samplez-nmos"
-version = "0.31.0"
-source = "git+https://github.com/danielclasen/samplez?tag=v0.31.0#63a73089864a5db4f96c43e5ef34eff7f3365763"
+version = "0.31.1"
+source = "git+https://github.com/danielclasen/samplez?tag=v0.31.1#51c4b4364d110a4e26d35401d5be6bfe9fd5e5cd"
 dependencies = [
  "axum",
  "hickory-resolver",
@@ -2172,8 +2173,8 @@ dependencies = [
 
 [[package]]
 name = "samplez-replica"
-version = "0.31.0"
-source = "git+https://github.com/danielclasen/samplez?tag=v0.31.0#63a73089864a5db4f96c43e5ef34eff7f3365763"
+version = "0.31.1"
+source = "git+https://github.com/danielclasen/samplez?tag=v0.31.1#51c4b4364d110a4e26d35401d5be6bfe9fd5e5cd"
 dependencies = [
  "axum",
  "base64 0.23.1",
@@ -2198,8 +2199,8 @@ dependencies = [
 
 [[package]]
 name = "samplez-service"
-version = "0.31.0"
-source = "git+https://github.com/danielclasen/samplez?tag=v0.31.0#63a73089864a5db4f96c43e5ef34eff7f3365763"
+version = "0.31.1"
+source = "git+https://github.com/danielclasen/samplez?tag=v0.31.1#51c4b4364d110a4e26d35401d5be6bfe9fd5e5cd"
 dependencies = [
  "axum",
  "base64 0.23.1",

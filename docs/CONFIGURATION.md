@@ -298,7 +298,7 @@ finish: on volumes that outlive their pods no acknowledged write is
 lost, and the set takes none while the majority moves over. Never
 force-delete a pod whose process may still run, and delete neither
 volumes nor the marker. What happens as the majority moves over is in
-[samplez's REPLICAS.md](https://github.com/danielclasen/samplez/blob/v0.31.0/docs/REPLICAS.md#changing-the-raft-version).
+[samplez's REPLICAS.md](https://github.com/danielclasen/samplez/blob/v0.31.1/docs/REPLICAS.md#changing-the-raft-version).
 
 ### Apply lead
 
