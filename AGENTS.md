@@ -151,7 +151,9 @@ The release that takes samplez v0.31.0 does not roll: it runs at raft
 version 2 (from 1, openraft 0.9), which takes a full stop of the set.
 `samplez::COMPUTE_VERSION` stays 3, `samplez_replica::PROTOCOL` 8 and
 `DERIVATION_VERSION` 14, so the key does not change and does not tell
-the two apart.
+the two apart. samplez v0.31.1 changes neither the raft version nor any of
+those three, so from v0.31.0 on the release that takes it rolls replica
+by replica.
 
 ## Build and test
 
