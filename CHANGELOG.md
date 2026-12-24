@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.9.1](https://github.com/danielclasen/faderz/compare/v0.9.0...v0.9.1) (2026-12-24)
+
+
+### Bug Fixes
+
+* **deps:** update debian docker tag to trixie-20261218-slim ([#282](https://github.com/danielclasen/faderz/issues/282)) ([a2970df](https://github.com/danielclasen/faderz/commit/a2970dfd8e86acfe06c7e28316d2b083f8c4bf39))
+* **deps:** update dependency svelte to v5.63.0 ([#278](https://github.com/danielclasen/faderz/issues/278)) ([2ec45c3](https://github.com/danielclasen/faderz/commit/2ec45c395c5b5c4b971a5e9a69bcaa86cdc97986))
+* **deps:** update ghcr.io/danielclasen/samplez-builder:latest docker digest to 6d96335 ([#281](https://github.com/danielclasen/faderz/issues/281)) ([cbc0232](https://github.com/danielclasen/faderz/commit/cbc0232282b83d76c7a41eaba7bcbc8e4acc6e1b))
+* **deps:** update rust crate jsonschema to v0.67.0 ([#279](https://github.com/danielclasen/faderz/issues/279)) ([be11227](https://github.com/danielclasen/faderz/commit/be11227d35e183b7120d9cb7a57710714f723e08))
+* **deps:** update samplez to v0.31.1 ([#284](https://github.com/danielclasen/faderz/issues/284)) ([18c2e4d](https://github.com/danielclasen/faderz/commit/18c2e4dd7ceb963e46d0a474ec7d530ba5a1548a))
+
 ## [0.9.0](https://github.com/danielclasen/faderz/compare/v0.8.3...v0.9.0) (2026-12-23)
 
 

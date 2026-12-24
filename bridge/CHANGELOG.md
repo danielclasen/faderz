@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.4.12](https://github.com/danielclasen/faderz/compare/faderz-bridge-v0.4.11...faderz-bridge-v0.4.12) (2026-12-24)
+
+
+### Bug Fixes
+
+* **deps:** update debian docker tag to trixie-20261218-slim ([#282](https://github.com/danielclasen/faderz/issues/282)) ([a2970df](https://github.com/danielclasen/faderz/commit/a2970dfd8e86acfe06c7e28316d2b083f8c4bf39))
+* **deps:** update ghcr.io/danielclasen/samplez-builder:latest docker digest to 6d96335 ([#281](https://github.com/danielclasen/faderz/issues/281)) ([cbc0232](https://github.com/danielclasen/faderz/commit/cbc0232282b83d76c7a41eaba7bcbc8e4acc6e1b))
+* **deps:** update rust crate tokio to v1.55.0 ([#283](https://github.com/danielclasen/faderz/issues/283)) ([cdd7bc7](https://github.com/danielclasen/faderz/commit/cdd7bc78c2baa543895fde6e13fe20ff75e5eab7))
+
 ## [0.4.11](https://github.com/danielclasen/faderz/compare/faderz-bridge-v0.4.10...faderz-bridge-v0.4.11) (2026-12-22)
 
 
