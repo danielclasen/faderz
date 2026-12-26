@@ -64,10 +64,17 @@ const FIRE_RETRY: Duration = Duration::from_secs(1);
 const LEAD_CHECK: Duration = Duration::from_millis(100);
 /// How much longer than its own work a forwarded request may take.
 const FORWARD_MARGIN: Duration = Duration::from_secs(5);
+/// How long a GET of `/active` waits for an activation being applied.
+const APPLY_GRACE: Duration = Duration::from_millis(300);
+/// How long a replica waits for the leader's `/active` before it serves
+/// its own: with [`APPLY_GRACE`] under the 1 s a controller may give a
+/// request.
+const ACTIVE_LIMIT: Duration = Duration::from_millis(600);
 /// The largest Connection API request body taken.
 const MAX_BODY: usize = 1 << 20;
 /// The header a forwarded request carries: a replica that does not lead
-/// answers it with 503 rather than forward it again or stage it itself.
+/// answers a staging one with 503 rather than forward it again or stage
+/// it itself, and a read of `/active` from its own state.
 const FORWARDED: &str = "x-faderz-forwarded";
 /// How long before its apply timeout an activation stops waiting for room
 /// among the commands in flight.
@@ -502,14 +509,29 @@ impl Node {
         })
     }
 
-    /// `/active` shows the activation the state holds for the port, the
-    /// replicated entry's, on every replica alike: not the one this
+    /// `/active` as the state holds it: the connection, and the activation
+    /// of the replicated entry, on every replica alike, not the one this
     /// replica's NMOS layer served, which takes its time from this
-    /// replica's clock.
-    async fn active_view(&self, path: &str, response: Response) -> Response {
+    /// replica's clock. An activation this replica is applying is waited
+    /// for, up to [`APPLY_GRACE`]; one still not applied then, as without
+    /// a quorum, shows as it was asked for, or the one before it does when
+    /// that was applied meanwhile.
+    async fn active_view(&self, path: &str, req: Request, next: Next) -> Response {
         let Some(index) = self.index_of(path) else {
-            return response;
+            return next.run(req).await;
         };
+        let applying = || self.nmos.status().ports[index].applied == Applied::Applying;
+        let deadline = tokio::time::Instant::now() + APPLY_GRACE;
+        while applying() && tokio::time::Instant::now() < deadline {
+            tokio::time::sleep(Duration::from_millis(1)).await;
+        }
+        let unapplied = applying();
+        if self.shared
+            && let Some(replica) = self.replica.upgrade()
+        {
+            self.replicate(&replica, false);
+        }
+        let response = next.run(req).await;
         if !response.status().is_success() {
             return response;
         }
@@ -534,7 +556,7 @@ impl Node {
         if let Some(s) = fired {
             return with_json(response, |v| show_fired(v, &s)).await;
         }
-        let Some(a) = held else {
+        let Some(a) = held.filter(|_| !unapplied) else {
             return response;
         };
         with_json(response, |v| {
@@ -1421,9 +1443,10 @@ fn scheduling(
 /// `/bulk` are served by the leader, which the other replicas forward them
 /// to ([`Node::stage`]); 503 while the set has none, and for a request
 /// marked forwarded that reaches a replica not leading. A GET of
-/// `/active` of a port the state last changed shows the state's
-/// activation ([`Node::active_view`]). Everything else is served where it
-/// arrives.
+/// `/active` is the leader's too, as another replica may not have applied
+/// the activation the leader just answered; while the leader does not
+/// answer it is served where it arrives ([`Node::active_view`]), as is
+/// everything else.
 async fn forward(State(node): State<Arc<Node>>, req: Request, next: Next) -> Response {
     let path = req.uri().path().trim_end_matches('/').to_owned();
     let connection = path.starts_with("/x-nmos/connection/");
@@ -1433,8 +1456,26 @@ async fn forward(State(node): State<Arc<Node>>, req: Request, next: Next) -> Res
         return next.run(req).await;
     }
     if active {
-        let response = next.run(req).await;
-        return node.active_view(&path, response).await;
+        if req.method() == axum::http::Method::GET
+            && !req.headers().contains_key(FORWARDED)
+            && let Ok(Some(leader)) = node.leader_nmos()
+        {
+            let (parts, body) = req.into_parts();
+            let answer = relay(
+                &leader,
+                parts.clone(),
+                axum::body::Bytes::new(),
+                ACTIVE_LIMIT,
+            )
+            .await;
+            if !answer.status().is_server_error() {
+                return answer;
+            }
+            return node
+                .active_view(&path, Request::from_parts(parts, body), next)
+                .await;
+        }
+        return node.active_view(&path, req, next).await;
     }
     if node.voters == 1 {
         return node.stage(req, next).await;

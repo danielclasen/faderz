@@ -497,8 +497,12 @@ or two that differ, stops faderz at start.
   scheduled activation of the connection the port already has is not
   taken.
 - Every replica serves the Node and Connection APIs under the same ids
-  and shows in `/active` what is in the state. The other replicas
-  forward `/staged` and `/bulk` to the leader at `nmos.peers` (a set
+  and shows in `/active` what is in the state. A read of `/active` waits
+  up to 300 ms for an activation being applied, and the other replicas
+  ask the leader, so one that follows an immediate activation shows it on
+  any replica while the leader stays the same. When the leader does not
+  answer within 600 ms they show their own state.
+  They forward `/staged` and `/bulk` to the leader at `nmos.peers` (a set
   refuses a loopback NMOS listener without them), so staging on one
   replica and activating on another work together; while the set elects
   a leader they answer 503, and 502 or 504 when the leader cannot be

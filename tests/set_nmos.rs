@@ -374,18 +374,44 @@ fn steady(nodes: &[Option<Node>], n: usize) {
     assert!(steady, "replica {n} did not commit: {}", states(nodes));
 }
 
-/// Activates `staged` at once on port `port` of replica `n`.
-fn activate(nodes: &[Option<Node>], n: usize, port: &str, mut staged: Value) {
+/// Activates `staged` at once on port `port` of replica `n`: the answer.
+fn activate(nodes: &[Option<Node>], n: usize, port: &str, mut staged: Value) -> Value {
     staged["activation"] = json!({ "mode": "activate_immediate" });
     let path = format!("{CONNECTION}/{port}/staged");
     let (status, body) = node(nodes, n).nmos("PATCH", &path, Some(&staged));
     assert_eq!(status, 200, "replica {n}: {body}");
+    body
 }
 
+/// `/active` of port `port` as replica `n` itself holds it: marked
+/// forwarded, the leader is not asked.
 fn active(nodes: &[Option<Node>], n: usize, port: &str) -> Value {
-    let (status, body) = node(nodes, n).nmos("GET", &format!("{CONNECTION}/{port}/active"), None);
+    let node = node(nodes, n);
+    let (status, body) = node.runtime.block_on(request_with(
+        node.server.nmos,
+        "GET",
+        &format!("{CONNECTION}/{port}/active"),
+        None,
+        "x-faderz-forwarded: 1\r\n",
+    ));
     assert_eq!(status, 200, "replica {n}: {body}");
     body
+}
+
+/// Checks that a controller reading `/active` of port `port` from replica
+/// `n` sees `answer`, the activation just answered.
+fn reads_back(nodes: &[Option<Node>], n: usize, port: &str, answer: &Value) {
+    let path = format!("{CONNECTION}/{port}/active");
+    let (status, shown) = node(nodes, n).nmos("GET", &path, None);
+    assert_eq!(status, 200, "replica {n}: {shown}");
+    for key in [
+        "activation",
+        "master_enable",
+        "sender_id",
+        "transport_params",
+    ] {
+        assert_eq!(shown[key], answer[key], "replica {n}, {key}");
+    }
 }
 
 /// The id of the resource of `kind` labelled `label` on replica `n`.
@@ -805,6 +831,16 @@ fn the_set_is_one_node_that_the_leader_registers_and_every_replica_connects() {
         (after - before).abs() > before * 0.1,
         "the activation did not change the mix: {before} -> {after}"
     );
+
+    // An immediate activation shows in /active as soon as it is answered,
+    // whichever replica answers the read, also right after another one.
+    for round in 0..20 {
+        for n in 0..REPLICAS {
+            let peer = (round % 2 == 0).then(|| faderz::app::uuid().unwrap());
+            let answer = activate(&nodes, n, &ch1, json!({ "sender_id": peer }));
+            reads_back(&nodes, (n + 1) % REPLICAS, &ch1, &answer);
+        }
+    }
 
     // Two activations of one port at once, on two replicas, converge:
     // every replica shows and reads the same flow.
@@ -1679,8 +1715,9 @@ fn every_replica_serves_the_versions_the_registry_holds() {
 /// samplez-nmos settles a failed apply without shared versions: with them
 /// it records the failure only, and the set orders the port disabled
 /// once it can. Here the leader has no
-/// quorum when it applies the activation; once a follower is back, every
-/// replica's state and `/active` hold the port disabled, at one version.
+/// quorum when it applies the activation, and shows it as asked for until
+/// it fails; once a follower is back, every replica's state and `/active`
+/// hold the port disabled, at one version.
 #[test]
 #[cfg_attr(
     debug_assertions,
@@ -1707,16 +1744,19 @@ fn a_failed_activation_ends_disabled_on_every_replica() {
         .find(|&n| node(&nodes, n).leads())
         .expect("a leader");
     let followers: Vec<usize> = (0..REPLICAS).filter(|&n| n != leader).collect();
+    let answer = activate(&nodes, leader, &ch1, json!({}));
+    reads_back(&nodes, leader, &ch1, &answer);
     for &f in &followers {
         nodes[f].take().unwrap().kill();
     }
     std::thread::sleep(Duration::from_secs(3));
-    activate(
+    let answer = activate(
         &nodes,
         leader,
         &ch1,
         json!({ "transport_params": [{ "mxl_flow_id": set.other }] }),
     );
+    reads_back(&nodes, leader, &ch1, &answer);
     let failed = until(30, || shows(&nodes, leader, &ch1) == set.ch1);
     assert!(
         failed,
@@ -1747,6 +1787,19 @@ fn a_failed_activation_ends_disabled_on_every_replica() {
         );
     }
     agree(&nodes, &registry, "after the failed activation");
+
+    // A replica answers for itself while the leader it asks is going, is
+    // gone and has no successor.
+    let going = nodes[leader].take().unwrap();
+    std::thread::scope(|scope| {
+        scope.spawn(move || going.kill());
+        let path = format!("{CONNECTION}/{ch1}/active");
+        for _ in 0..100 {
+            let (status, body) = node(&nodes, back).nmos("GET", &path, None);
+            assert_eq!(status, 200, "{body}");
+            std::thread::sleep(Duration::from_millis(30));
+        }
+    });
     for node in nodes.into_iter().flatten() {
         node.kill();
     }
