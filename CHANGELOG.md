@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.9.2](https://github.com/danielclasen/faderz/compare/v0.9.1...v0.9.2) (2026-12-26)
+
+
+### Bug Fixes
+
+* **deps:** update samplez to v0.31.4 ([#289](https://github.com/danielclasen/faderz/issues/289)) ([9234e61](https://github.com/danielclasen/faderz/commit/9234e614367920a755ab856c3a1f25cb0e1d2708))
+* **nmos:** show an activation in /active once it is answered ([#287](https://github.com/danielclasen/faderz/issues/287)) ([4337061](https://github.com/danielclasen/faderz/commit/433706139397de9f318ec011ac0768a1fe50d288))
+
 ## [0.9.1](https://github.com/danielclasen/faderz/compare/v0.9.0...v0.9.1) (2026-12-24)
 
 
