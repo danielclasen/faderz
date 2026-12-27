@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.9.4](https://github.com/danielclasen/faderz/compare/v0.9.3...v0.9.4) (2026-12-27)
+
+
+### Bug Fixes
+
+* **deps:** update ghcr.io/danielclasen/samplez-builder:latest docker digest to 7f8b97f ([#292](https://github.com/danielclasen/faderz/issues/292)) ([59fbb16](https://github.com/danielclasen/faderz/commit/59fbb160aafedbfc31c314cc5f5a88e14eb2cfdb))
+
 ## [0.9.3](https://github.com/danielclasen/faderz/compare/v0.9.2...v0.9.3) (2026-12-27)
 
 
