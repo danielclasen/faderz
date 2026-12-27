@@ -5,7 +5,7 @@
 
 # cargo-about in a stage of its own, so that it builds while the bridge
 # does.
-FROM ghcr.io/danielclasen/samplez-builder:latest@sha256:6d963359a0c1d09bf5deafca2653b9704e005ba44fa91f0486e512d0b8be4fa7 AS about
+FROM ghcr.io/danielclasen/samplez-builder:latest@sha256:7f8b97fef7fcbe1d8e699d408d18b3a9abf87f03c8a3797ea8fb665561c3462a AS about
 # crates.io downloads over HTTP/2 fail with "Error in the HTTP2 framing
 # layer" on the CI runners now and then; HTTP/1.1 with more retries does not.
 ENV CARGO_HTTP_MULTIPLEXING=false CARGO_NET_RETRY=10
@@ -23,7 +23,7 @@ RUN --mount=type=cache,id=cargo-about-registry,target=/usr/local/cargo/registry 
       "cargo-about@${CARGO_ABOUT_VERSION}" \
  && /opt/cargo-about/bin/cargo-about --version
 
-FROM ghcr.io/danielclasen/samplez-builder:latest@sha256:6d963359a0c1d09bf5deafca2653b9704e005ba44fa91f0486e512d0b8be4fa7 AS build
+FROM ghcr.io/danielclasen/samplez-builder:latest@sha256:7f8b97fef7fcbe1d8e699d408d18b3a9abf87f03c8a3797ea8fb665561c3462a AS build
 # crates.io downloads over HTTP/2 fail with "Error in the HTTP2 framing
 # layer" on the CI runners now and then; HTTP/1.1 with more retries does not.
 ENV CARGO_HTTP_MULTIPLEXING=false CARGO_NET_RETRY=10
