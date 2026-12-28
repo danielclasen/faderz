@@ -164,7 +164,8 @@
         aria-pressed={mixer.follow}
         disabled={surfaces.length === 0}
         onclick={() => (mixer.follow = !mixer.follow)}
-        title={surfaces[0] ? `Follow the bank of ${surfaces[0].name}, and open the panel a surface's SELECT picks` : 'No control surface connected'}>FOLLOW</button
+        title={surfaces[0] ? `Follow the bank of ${surfaces[0].name}, and open the panel a surface's SELECT picks` : 'No control surface connected'}
+        data-testid="follow">FOLLOW</button
       >
       <button
         class={['key overs', { lit: channelOvers.length > 0 }]}
@@ -207,14 +208,16 @@
     </div>
     <div class="scroller" role="region" aria-label="Channel strips" bind:this={scroller} onscroll={() => (scrollLeft = scroller?.scrollLeft ?? 0)}>
       <div class={['surfaces', { hidden: spillVca !== undefined }]} style:width={`${shape.channels.length * STRIP_W}px`} aria-hidden="true">
-        {#each surfaces as s (s.id)}
-          <span
-            class="surface"
-            style:left={`${s.bankOffset * STRIP_W}px`}
-            style:width={`${Math.min(s.strips, shape.channels.length - s.bankOffset) * STRIP_W - 4}px`}
-            title={`${s.name} (${s.protocol.toUpperCase()}) controls these strips`}>{s.name}</span
-          >
-        {/each}
+        <div class="marks">
+          {#each surfaces as s (s.id)}
+            <span
+              class="surface"
+              style:margin-left={`${s.bankOffset * STRIP_W + 2}px`}
+              style:width={`${Math.min(s.strips, shape.channels.length - s.bankOffset) * STRIP_W - 4}px`}
+              title={`${s.name} (${s.protocol.toUpperCase()}) controls these strips`}>{s.name}</span
+            >
+          {/each}
+        </div>
       </div>
       <div class="strips">
         {#each shown as channel (channel.id)}
@@ -287,8 +290,11 @@
   }
   /* A disabled key is dimmed: opacity going to or from 1 makes or drops a
      stacking context, which lays out the page. will-change keeps one. */
+  .follow,
   .overs {
     will-change: opacity;
+  }
+  .overs {
     flex: none;
     font-size: 10px;
     padding: 0 5px;
@@ -343,15 +349,22 @@
     scroll-snap-type: x mandatory;
   }
   .surfaces {
-    position: relative;
     height: 17px;
     flex: none;
   }
+  /* Markers come, go and move with the surfaces, in a box of their own, as
+     the row is a flex item. They are blocks in flow, drawn over one
+     another: Blink lays out the page for a positioned one, contained or
+     not. */
+  .marks {
+    height: 100%;
+    padding-top: 3px;
+    contain: size layout style;
+  }
   .surface {
-    position: absolute;
-    top: 3px;
+    display: block;
     height: 13px;
-    margin-left: 2px;
+    margin-bottom: -13px;
     border: 1px solid var(--owned);
     border-bottom: none;
     border-radius: 3px 3px 0 0;

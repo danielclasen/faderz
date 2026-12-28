@@ -234,6 +234,11 @@ class LoudnessMeter {
     this.cachedLra = null;
   }
 
+  /** Takes the measurement as long enough for a stable LRA. */
+  settle(): void {
+    this.since = LRA_STABLE_PERIODS;
+  }
+
   /**
    * One meter period. Momentary and short-term are measured throughout
    * from `frames`. The integration (gating blocks, short-term values for
@@ -390,6 +395,11 @@ export class ReplicaMeters {
 
   resetLoudness(ids: readonly string[]): void {
     for (const id of ids) this.loudness.get(id)?.reset();
+  }
+
+  /** Makes every measurement's LRA stable now, as a minute of running audio does. */
+  settleLoudness(): void {
+    for (const meter of this.loudness.values()) meter.settle();
   }
 
   /** One meter period of this replica, in shape order. */

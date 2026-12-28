@@ -1487,6 +1487,11 @@ export class Cluster {
     }
   }
 
+  /** Makes the LRA of every measurement stable now, on every replica. */
+  settleLoudness(): void {
+    for (const r of this.replicas) r.meters.settleLoudness();
+  }
+
   /** The buses, auxes and mix-minus outputs a pruned input of `r` feeds: its slices are gaps of their measurements. */
   private fedByFaulty(r: Replica): string[] {
     const pruned = r.inputs.filter((i) => i.state === 'pruned').map((i) => this.state.channels[i.channel]!);

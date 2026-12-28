@@ -465,6 +465,10 @@ export class MockServer {
       c.scriptDucks(ms);
       return send(200, { ok: true });
     }
+    if (method === 'POST' && path === '/__mock/loudness/settle') {
+      c.settleLoudness();
+      return send(200, { ok: true });
+    }
     if (method === 'POST' && path === '/__mock/skip-revision') {
       c.skipRevision();
       return send(200, { revision: c.revision });
