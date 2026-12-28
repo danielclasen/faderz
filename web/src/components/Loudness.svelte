@@ -105,7 +105,7 @@
   >
   <b class="num max" title={`Target ${target} LUFS +/-${tolerance} LU`}><span>{fmt(target)}</span></b>
   <span class="k">LRA</span>
-  <b class={['num v', { unstable: l !== undefined && !l.lraStable, held: !running }]} title={!running ? 'Integration paused' : l && !l.lraStable ? 'Settles after 60 s of measurement' : undefined}><span>{fmt(l?.lra)}</span></b>
+  <b class={['num v', { held: !running }]} title={!running ? 'Integration paused' : l && !l.lraStable ? 'Settles after 60 s of measurement' : undefined}><span><em class={{ unstable: l !== undefined && !l.lraStable }} data-testid={`lra-${id}`}>{fmt(l?.lra)}</em></span></b>
   <span class="max unit">LU</span>
   <!-- Always there, so a note coming or going moves nothing; its text
        sits in a box of fixed size with size and layout containment. -->
@@ -124,9 +124,11 @@
   >
   <span class="k">TP</span><b class={['num v', { hot: tp !== null && tp > settings.zones.truePeakMax }]} title="Maximum true peak since the last reset, measured while the integration is paused too" data-testid={`tp-${id}`}><span>{fmt(tp)}</span></b><span
     class={['max unit lamp', { over }]}
+    role="img"
+    aria-label={over ? 'dBTP, over since the last reset' : 'dBTP'}
     data-testid={`tp-over-${id}`}
     title={over ? `True peak went above ${settings.zones.truePeakMax} dBTP since the last reset` : `No true peak above ${settings.zones.truePeakMax} dBTP since the last reset`}
-    >dBTP<span class="sr-only">{over ? ', over since the last reset' : ''}</span></span
+    >dBTP</span
   >
   <!-- Every master keeps the correlation row, so all masters line up. -->
   {#if stereo}
@@ -151,7 +153,7 @@
         {@attach fromAction(hold, () => ({ ms: running ? PAUSE_HOLD_MS : 0, fire: running ? pause : run }))}
         aria-label={running ? 'Loudness integration running, hold to pause' : 'Loudness integration paused, press to run'}
         title={running ? 'Integrating: hold to pause integrated loudness, LRA and maxima' : 'Paused: press to run the integration on from its held values'}
-        >{running ? 'PAUSE' : 'PAUSED'}</button
+        ><span class="word">{running ? 'PAUSE' : 'PAUSED'}</span></button
       >
       <!-- Resetting mid-programme loses the running measurement: it takes a hold. -->
       <button
@@ -294,6 +296,11 @@
     overflow: hidden;
     text-overflow: ellipsis;
   }
+  /* Inside the value's box: opacity going to or from 1 on the value itself
+     would lay out the page. */
+  em {
+    font-style: normal;
+  }
   .unstable {
     opacity: 0.55;
     font-style: italic;
@@ -314,6 +321,14 @@
   .held span {
     outline: 1px dashed var(--well-warn);
     outline-offset: -1px;
+  }
+  /* Any client pauses and runs: the word sits in a box of its own, as the
+     values do. */
+  .word {
+    display: block;
+    height: 13px;
+    line-height: 13px;
+    contain: size layout style;
   }
   .key.pause[aria-pressed='true'] {
     background: var(--paused);

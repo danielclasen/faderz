@@ -135,6 +135,7 @@ partitions and restores replicas. The same controls answer JSON under
 | `POST /__mock/slow-link?ms=<n>` | answers every later REST request and WebSocket upgrade `n` ms late; `ms=0` ends it |
 | `POST /__mock/consoles/<id>/bank?offset=<n>` | moves that console's bank to start at channel index `n` |
 | `POST /__mock/ducks/script?ms=<n>` | a console session holds every duck group for `n` ms, lets go for `n` ms, and so on; `ms=0` stops |
+| `POST /__mock/loudness/settle` | makes the LRA of every loudness measurement stable, as a minute of running audio does |
 | `POST /__mock/skip-revision` | advances the revision without a delta |
 | `POST /__mock/write` | body `{"changes": [{path, value}]}`: commits the changes in one revision whether or not a replica can commit |
 | `POST /__mock/rewind?by=<n>` | rolls the cluster back `n` revisions, as a restore from an older backup: a new epoch and every socket closed |

@@ -4,6 +4,8 @@
   const mixer = getMixer();
   const consoles = $derived(mixer.state?.consoles ?? []);
   const channels = $derived(mixer.shape?.channels.length ?? 0);
+  /** Characters of the longest strip range, "57-64" or "121-128". */
+  const chars = $derived(Math.max(5, 2 * String(channels).length + 1));
 </script>
 
 <!-- A status, not a control: one flat field per surface, its
@@ -18,7 +20,7 @@
         data-console={c.id}
       >
         <i></i>{c.protocol.toUpperCase()}
-        <span class="num fixed">{fit(c.connected ? `${c.bankOffset + 1}-${Math.min(channels, c.bankOffset + c.strips)}` : 'off', 5)}</span>
+        <span class="num"><span class="fixed" style:width={`${chars}ch`}>{fit(c.connected ? `${c.bankOffset + 1}-${Math.min(channels, c.bankOffset + c.strips)}` : 'off', chars)}</span></span>
       </span>
     {/each}
   </div>
@@ -66,11 +68,17 @@
     background: var(--owned);
   }
   .c .num {
-    display: inline-block;
-    min-width: 5ch;
     text-align: right;
     font-weight: 400;
     color: var(--text-dim);
+  }
+  /* Changes with every bank press on the surface: in a box of its own
+     inside the flex item, so a new range lays out that box, not the page. */
+  .c .fixed {
+    display: block;
+    height: 14px;
+    line-height: 14px;
+    contain: size layout style;
   }
   /* Below 1301 px the view tabs need the room: the users panel carries
      the surfaces and their banks. */

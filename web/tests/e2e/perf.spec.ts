@@ -1,7 +1,7 @@
 import { writeFile } from 'node:fs/promises';
 import { expect, test, type Browser, type Page } from '@playwright/test';
 import { PERF_URL } from '../../playwright.config';
-import { RawClient, faderCenter, live, patch, resetMock, serverState } from './support';
+import { HEADERS, RawClient, faderCenter, live, patch, resetMock, serverState } from './support';
 
 // Runs against the 64-channel mock server (playwright.config.ts). Tracing
 // is off: its DOM snapshot after every action runs on the page's main thread.
@@ -332,6 +332,104 @@ test('a channel latching a true-peak over, and clearing it, lays out no more tha
     });
   } finally {
     await patch(request, '/channels/ch1/trim', 0);
+  }
+});
+
+// Any client, and a surface, pauses and runs a measurement.
+test('a loudness measurement paused and run by another client lays out no more than its key', { tag: '@mock' }, async ({ page, browser, request }) => {
+  await live(page);
+  const key = page.getByTestId('loudness-pause-pgm20');
+  try {
+    await expectNoWholeLayout(page, browser, async (frames) => {
+      for (let i = 0; i < 3; i++) {
+        await patch(request, '/loudness/pgm20/running', false);
+        await expect(key).toHaveText('PAUSED');
+        await frames();
+        await patch(request, '/loudness/pgm20/running', true);
+        await expect(key).toHaveText('PAUSE');
+        await frames();
+      }
+    });
+  } finally {
+    await patch(request, '/loudness/pgm20/running', true);
+  }
+});
+
+test('a master latching a true-peak over, and its reset, lays out no more than its lamp', { tag: '@mock' }, async ({ page, browser, request }) => {
+  await live(page);
+  const lamp = page.getByTestId('tp-over-pgm20');
+  const reset = page.locator('[data-master="pgm20"] .key.reset');
+  await patch(request, '/tone/targets', ['pgm20']);
+  await patch(request, '/tone/on', true);
+  try {
+    await expectNoWholeLayout(page, browser, async (frames) => {
+      for (let i = 0; i < 2; i++) {
+        // The limit below the tone, which is steady: its own readouts stay.
+        await patch(request, '/metering/zones/truePeakMax', -20);
+        await expect(lamp).toHaveClass(/over/);
+        await patch(request, '/metering/zones/truePeakMax', -1);
+        await frames();
+        await expect(async () => {
+          await reset.click({ delay: 1200 });
+          await expect(lamp).not.toHaveClass(/over/, { timeout: 300 });
+        }).toPass();
+        await frames();
+      }
+    });
+  } finally {
+    await patch(request, '/tone/on', false);
+    await patch(request, '/metering/zones/truePeakMax', -1);
+    await patch(request, '/tone/targets', []);
+  }
+});
+
+// The LRA settles on its own a minute after a reset.
+test('an LRA reading that settles lays out no more than its box', { tag: '@mock' }, async ({ page, browser, request }) => {
+  await live(page);
+  const lra = page.getByTestId('lra-pgm20');
+  const settle = async () => expect((await request.post('/__mock/loudness/settle')).ok()).toBe(true);
+  await settle();
+  await expect(lra).not.toHaveClass(/unstable/);
+  await expectNoWholeLayout(page, browser, async (frames) => {
+    for (let i = 0; i < 3; i++) {
+      expect((await request.post('/api/v1/loudness/reset', { data: { ids: ['pgm20'] }, headers: HEADERS })).status()).toBe(204);
+      await expect(lra).toHaveClass(/unstable/);
+      await frames();
+      await settle();
+      await expect(lra).not.toHaveClass(/unstable/);
+      await frames();
+    }
+  });
+});
+
+// A surface losing its link dims FOLLOW, takes its marker off the strips
+// and reads off in the header; a bank press moves the marker.
+test('the last control surface going, coming back and banking lays out no more than its boxes', { tag: '@mock' }, async ({ page, browser, request }) => {
+  await live(page);
+  const { consoles } = (await serverState(request)).state;
+  // Not by role: working out names lays out the strips off screen.
+  const follow = page.getByTestId('follow');
+  const strips = page.locator('[data-console="mcu-1"]');
+  const write = async (connected: boolean) => {
+    const value = connected ? consoles : consoles.map((c) => ({ ...c, connected: false }));
+    expect((await request.post('/__mock/write', { data: { changes: [{ path: '/consoles', value }] } })).ok()).toBe(true);
+  };
+  try {
+    await expectNoWholeLayout(page, browser, async (frames) => {
+      for (let i = 0; i < 3; i++) {
+        await write(false);
+        await expect(follow).toBeDisabled();
+        await frames();
+        await write(true);
+        await expect(follow).toBeEnabled();
+        await frames();
+        expect((await request.post('/__mock/consoles/mcu-1/bank?offset=16')).ok()).toBe(true);
+        await expect(strips).toHaveText(/17-24/);
+        await frames();
+      }
+    });
+  } finally {
+    await write(true);
   }
 });
 
