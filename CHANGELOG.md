@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.9.6](https://github.com/danielclasen/faderz/compare/v0.9.5...v0.9.6) (2026-12-28)
+
+
+### Bug Fixes
+
+* **deps:** update fonts to v6 ([#297](https://github.com/danielclasen/faderz/issues/297)) ([ea33aec](https://github.com/danielclasen/faderz/commit/ea33aec41f33c2d2dc30a687eec839b87e930793))
+* **deps:** update samplez to v0.31.7 ([#276](https://github.com/danielclasen/faderz/issues/276)) ([33cb0db](https://github.com/danielclasen/faderz/commit/33cb0db6eb31432ad87bf13040321e06fbfbabe9))
+* **web:** keep a true-peak over from laying out the page ([#299](https://github.com/danielclasen/faderz/issues/299)) ([a10f9f1](https://github.com/danielclasen/faderz/commit/a10f9f1eaed61bc2a4d37d4f8e22ab6fb1737df5))
+
 ## [0.9.5](https://github.com/danielclasen/faderz/compare/v0.9.4...v0.9.5) (2026-12-27)
 
 
