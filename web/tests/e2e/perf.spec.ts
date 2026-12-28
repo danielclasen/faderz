@@ -1,7 +1,7 @@
 import { writeFile } from 'node:fs/promises';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Browser, type Page } from '@playwright/test';
 import { PERF_URL } from '../../playwright.config';
-import { RawClient, faderCenter, live, resetMock, serverState } from './support';
+import { RawClient, faderCenter, live, patch, resetMock, serverState } from './support';
 
 // Runs against the 64-channel mock server (playwright.config.ts). Tracing
 // is off: its DOM snapshot after every action runs on the page's main thread.
@@ -249,15 +249,12 @@ interface TraceEvent {
   };
 }
 
-// A layout from the document down walks every strip of the console, tens
-// of milliseconds on a loaded runner, a long task whenever another
-// client's touch showed or hid a fader's owner label or changed the
-// header's user count. Each is laid out in a box of its own,
-// so a touch and a release lay out those boxes, not the page.
-test('another client touching and releasing a fader lays out no more than its boxes', { tag: '@mock' }, async ({ page, browser }) => {
-  await live(page);
-  const other = await RawClient.open(PERF_URL);
-  const owner = page.locator('[data-path="/channels/ch2/fader"] [data-testid="owner"]');
+/**
+ * Traces the page while `act` runs and fails on any layout from the
+ * document down: it walks every strip of the console, tens of
+ * milliseconds on a loaded runner.
+ */
+async function expectNoWholeLayout(page: Page, browser: Browser, act: (frames: () => Promise<unknown>) => Promise<void>): Promise<void> {
   const frames = () => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
   let tracing = false;
   try {
@@ -267,14 +264,7 @@ test('another client touching and releasing a fader lays out no more than its bo
       categories: ['devtools.timeline', 'disabled-by-default-devtools.timeline', 'disabled-by-default-devtools.timeline.invalidationTracking'],
     });
     tracing = true;
-    for (let i = 0; i < 3; i++) {
-      await other.command({ type: 'touch', path: '/channels/ch2/fader' });
-      await expect(owner).toBeVisible();
-      await frames();
-      await other.command({ type: 'release', path: '/channels/ch2/fader' });
-      await expect(owner).toHaveCount(0);
-      await frames();
-    }
+    await act(frames);
     tracing = false;
     const events = (JSON.parse((await browser.stopTracing()).toString()) as { traceEvents: TraceEvent[] }).traceEvents;
     const layouts = events.filter((e) => e.name === 'Layout' && e.ph === 'X');
@@ -292,7 +282,56 @@ test('another client touching and releasing a fader lays out no more than its bo
     expect(whole.map((e) => e.args?.beginData), `layouts invalidated by: ${[...new Set(invalidated)].join('; ')}`).toEqual([]);
   } finally {
     if (tracing) await browser.stopTracing().catch(() => undefined);
+  }
+}
+
+// Another client's touch shows or hides a fader's owner label and changes
+// the header's user count. Each is laid out in a box of its own, so a
+// touch and a release lay out those boxes, not the page.
+test('another client touching and releasing a fader lays out no more than its boxes', { tag: '@mock' }, async ({ page, browser }) => {
+  await live(page);
+  const other = await RawClient.open(PERF_URL);
+  const owner = page.locator('[data-path="/channels/ch2/fader"] [data-testid="owner"]');
+  try {
+    await expectNoWholeLayout(page, browser, async (frames) => {
+      for (let i = 0; i < 3; i++) {
+        await other.command({ type: 'touch', path: '/channels/ch2/fader' });
+        await expect(owner).toBeVisible();
+        await frames();
+        await other.command({ type: 'release', path: '/channels/ch2/fader' });
+        await expect(owner).toHaveCount(0);
+        await frames();
+      }
+    });
+  } finally {
     other.close();
+  }
+});
+
+// A channel's true peak goes over on its own, in the middle of a show:
+// the count on the TP key and the key's look change in the key alone.
+test('a channel latching a true-peak over, and clearing it, lays out no more than its key', { tag: '@mock' }, async ({ page, browser, request }) => {
+  await live(page);
+  const overs = page.getByTestId('channel-overs');
+  const pres1 = /Pres 1(,|$|\.)/;
+  try {
+    await expectNoWholeLayout(page, browser, async (frames) => {
+      for (let i = 0; i < 3; i++) {
+        await patch(request, '/channels/ch1/trim', 20);
+        await expect(overs).toHaveAccessibleName(pres1);
+        await frames();
+        await patch(request, '/channels/ch1/trim', -20);
+        // A meter frame from before the trim latches it once more.
+        await expect(async () => {
+          if (await overs.isEnabled()) await overs.click();
+          await page.waitForTimeout(200);
+          await expect(overs).not.toHaveAccessibleName(pres1, { timeout: 100 });
+        }).toPass();
+        await frames();
+      }
+    });
+  } finally {
+    await patch(request, '/channels/ch1/trim', 0);
   }
 });
 

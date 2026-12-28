@@ -174,7 +174,7 @@
           ? `Clear the true-peak overs of ${channelOvers.length} channels: ${channelOvers.map((c) => c.name).join(', ')}`
           : 'No channel went over the true-peak limit'}
         {@attach fromAction(tip, () => channelOvers.length > 0 ? `Channel true peak above ${mixer.state!.metering.zones.truePeakMax} dBTP: ${channelOvers.map((c) => c.name).join(', ')}. Press to clear.` : '')}
-        data-testid="channel-overs"><span class="fixed">TP{fit(String(channelOvers.length), 3)}</span></button
+        data-testid="channel-overs"><span class="count"><span class="fixed">TP{fit(String(channelOvers.length), 3)}</span></span></button
       >
       <button
         class="key fine"
@@ -285,10 +285,27 @@
     font-family: var(--font-num);
     font-size: 10px;
   }
+  /* A disabled key is dimmed: opacity going to or from 1 makes or drops a
+     stacking context, which lays out the page. will-change keeps one. */
   .overs {
+    will-change: opacity;
     flex: none;
     font-size: 10px;
     padding: 0 5px;
+  }
+  /* The count changes whenever a channel's true peak goes over. A button
+     lays out its content as flex items, which are never relayout
+     boundaries, so the text sits in a block of its own with size and
+     layout containment: a new count lays out that box, not the page. */
+  .count {
+    display: block;
+  }
+  .count .fixed {
+    display: block;
+    width: calc(5ch + 5 * 0.06em);
+    height: 13px;
+    line-height: 13px;
+    contain: size layout style;
   }
   .overs.lit {
     background: var(--meter-high);
