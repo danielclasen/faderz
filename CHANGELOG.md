@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.9.7](https://github.com/danielclasen/faderz/compare/v0.9.6...v0.9.7) (2026-12-28)
+
+
+### Bug Fixes
+
+* **web:** keep surfaces and loudness from laying out the page ([#300](https://github.com/danielclasen/faderz/issues/300)) ([c63f093](https://github.com/danielclasen/faderz/commit/c63f0932c0f0de31e47c7a11336b72dd148668ee))
+
 ## [0.9.6](https://github.com/danielclasen/faderz/compare/v0.9.5...v0.9.6) (2026-12-28)
 
 
