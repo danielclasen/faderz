@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.9.8](https://github.com/danielclasen/faderz/compare/v0.9.7...v0.9.8) (2026-12-29)
+
+
+### Bug Fixes
+
+* **deps:** update samplez to v0.31.8 ([#303](https://github.com/danielclasen/faderz/issues/303)) ([941de5d](https://github.com/danielclasen/faderz/commit/941de5da0bc020c8906f5a8c27ceff2886d0e5c4))
+
 ## [0.9.7](https://github.com/danielclasen/faderz/compare/v0.9.6...v0.9.7) (2026-12-28)
 
 
