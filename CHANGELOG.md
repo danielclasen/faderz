@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.9.9](https://github.com/danielclasen/faderz/compare/v0.9.8...v0.9.9) (2026-12-30)
+
+
+### Bug Fixes
+
+* **deps:** update fonts to v6.0.1 ([#306](https://github.com/danielclasen/faderz/issues/306)) ([ca6da51](https://github.com/danielclasen/faderz/commit/ca6da518fdfbe7d83766fcba916c8f878fba29a9))
+
 ## [0.9.8](https://github.com/danielclasen/faderz/compare/v0.9.7...v0.9.8) (2026-12-29)
 
 
