@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.9.10](https://github.com/danielclasen/faderz/compare/v0.9.9...v0.9.10) (2026-12-30)
+
+
+### Bug Fixes
+
+* **deps:** update rust crate jsonschema to v0.68.0 ([#309](https://github.com/danielclasen/faderz/issues/309)) ([dc70187](https://github.com/danielclasen/faderz/commit/dc7018758e2f066c9cd3d4259797886ec94c26fe))
+
 ## [0.9.9](https://github.com/danielclasen/faderz/compare/v0.9.8...v0.9.9) (2026-12-30)
 
 
