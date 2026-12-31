@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.14](https://github.com/danielclasen/faderz/compare/faderz-bridge-v0.4.13...faderz-bridge-v0.4.14) (2026-12-30)
+
+
+### Bug Fixes
+
+* **deps:** update rust crate tokio to v1.55.1 ([#308](https://github.com/danielclasen/faderz/issues/308)) ([a6822e7](https://github.com/danielclasen/faderz/commit/a6822e74bfd8ee95157f3c4afaa2179dd9fa5ce4))
+
 ## [0.4.13](https://github.com/danielclasen/faderz/compare/faderz-bridge-v0.4.12...faderz-bridge-v0.4.13) (2026-12-27)
 
 
