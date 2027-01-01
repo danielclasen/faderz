@@ -2335,6 +2335,101 @@ fn every_replica_plays_the_line_up_tone_alike() {
     }
 }
 
+/// Plays a pulse of 100 ms through the source `pulse` gates and reads it
+/// back from the outputs `flows`, all of it committed whole by every
+/// replica: the pulse's first sample and its end, the sample the legs
+/// start at, and each replica's left leg. `delay` names the round.
+fn heard(
+    nodes: &[Option<Node>],
+    outputs: &Outputs,
+    domain: &Path,
+    flows: &[String],
+    pulse: &[std::sync::atomic::AtomicU64; 2],
+    delay: u64,
+) -> (u64, u64, u64, Vec<Vec<f32>>) {
+    let rate: u64 = 48000;
+    // The left leg of samples [from, to) of every replica's output, once
+    // all are written.
+    let spans = |from: u64, to: u64| -> Option<Vec<Vec<f32>>> {
+        (flows.iter())
+            .map(|f| {
+                let generation = attach(domain, f)?;
+                let input = generation.input(0).unwrap();
+                let mut buf = vec![0.0f32; 2 * B as usize];
+                let mut left = Vec::new();
+                for k in from / B..=to / B {
+                    let o = input.read(&mut SlotState::default(), k, &GroupWait::Skipped, &mut buf);
+                    if o != Outcome::Copy {
+                        return None;
+                    }
+                    left.extend_from_slice(&buf[..B as usize]);
+                }
+                let skip = (from % B) as usize;
+                Some(left[skip..skip + (to - from) as usize].to_vec())
+            })
+            .collect()
+    };
+    let line = rate / 50;
+    let late = samplez_dsp::LIMITER_DELAY as u64;
+    // Whether every replica committed every block of [from, to) whole: a
+    // block a replica withheld is never written, and its flow holds an
+    // older lap's samples there, which compare as other bits. The reader
+    // records a block once it is final, a few blocks after it is written.
+    let committed = |from: u64, to: u64| {
+        until(2, || {
+            let blocks = outputs.blocks.lock().unwrap();
+            (from / B..to.div_ceil(B)).all(|k| blocks.iter().all(|b| b.contains_key(&k)))
+        })
+    };
+    // A pulse of 100 ms from 0.5 s on, off the block grid: the delay
+    // has applied on every replica and its crossfade ended long before.
+    // A pulse whose window a replica did not commit whole, which its
+    // engine's block statuses show, is played again, four times at
+    // most.
+    let mut attempts = 0;
+    loop {
+        attempts += 1;
+        let start = (Outputs::now() + 80) * B + rate / 2 + 7;
+        let end = start + rate / 10;
+        pulse[1].store(end, Ordering::Relaxed);
+        pulse[0].store(start, Ordering::Relaxed);
+        let (from, to) = (start - rate / 10, end + line + late + rate / 10);
+        let mut read = None;
+        let written = until(20, || {
+            read = spans(from, to);
+            read.is_some() && Outputs::now() * B > to
+        });
+        pulse[0].store(u64::MAX, Ordering::Relaxed);
+        assert!(
+            written,
+            "delay {delay}: [{from}, {to}) never written: {}",
+            states(nodes)
+        );
+        if committed(from, to) {
+            return (start, end, from, read.unwrap());
+        }
+        // What each replica's engine counted, so a replay leaves
+        // evidence of whether a divergence was resynced away.
+        let counts: Vec<String> = (0..REPLICAS)
+            .map(|n| {
+                let m = node(nodes, n).server.app.replica.contact_metrics();
+                let divergences = m.as_ref().and_then(|m| m.replica).map(|r| r.divergences);
+                let handovers = m.map(|m| m.resync.handovers);
+                format!("replica {n}: divergences {divergences:?}, resync hand-overs {handovers:?}")
+            })
+            .collect();
+        eprintln!(
+            "delay {delay}: [{from}, {to}) not committed whole on every replica, again; {}",
+            counts.join("; ")
+        );
+        assert!(
+            attempts < 4,
+            "delay {delay}: no pulse of four committed whole on every replica: {}",
+            states(nodes)
+        );
+    }
+}
+
 /// A channel's delay is replicated state: every replica plays a pulse on
 /// the input exactly that many samples late, and at 0 not late at all,
 /// the three writing the same bits. Only a pulse every replica committed
@@ -2400,39 +2495,8 @@ fn every_replica_delays_a_channel_alike() {
             ("/channels/ch/routes/pgm", json!(true)),
         ],
     );
-    // The left leg of samples [from, to) of every replica's output, once
-    // all are written.
-    let spans = |from: u64, to: u64| -> Option<Vec<Vec<f32>>> {
-        (flows.iter())
-            .map(|f| {
-                let generation = attach(&set.domain.0, f)?;
-                let input = generation.input(0).unwrap();
-                let mut buf = vec![0.0f32; 2 * B as usize];
-                let mut left = Vec::new();
-                for k in from / B..=to / B {
-                    let o = input.read(&mut SlotState::default(), k, &GroupWait::Skipped, &mut buf);
-                    if o != Outcome::Copy {
-                        return None;
-                    }
-                    left.extend_from_slice(&buf[..B as usize]);
-                }
-                let skip = (from % B) as usize;
-                Some(left[skip..skip + (to - from) as usize].to_vec())
-            })
-            .collect()
-    };
     let line = rate / 50;
     let late = samplez_dsp::LIMITER_DELAY as u64;
-    // Whether every replica committed every block of [from, to) whole: a
-    // block a replica withheld is never written, and its flow holds an
-    // older lap's samples there, which compare as other bits. The reader
-    // records a block once it is final, a few blocks after it is written.
-    let committed = |from: u64, to: u64| {
-        until(2, || {
-            let blocks = outputs.blocks.lock().unwrap();
-            (from / B..to.div_ceil(B)).all(|k| blocks.iter().all(|b| b.contains_key(&k)))
-        })
-    };
     // 0, a delay off the block grid, the full line, and 0 again.
     for (n, delay) in [0, rate / 100 + 7, line, 0].into_iter().enumerate() {
         write(
@@ -2440,55 +2504,8 @@ fn every_replica_delays_a_channel_alike() {
             n % REPLICAS,
             &[("/channels/ch/delay", json!(delay))],
         );
-        // A pulse of 100 ms from 0.5 s on, off the block grid: the delay
-        // has applied on every replica and its crossfade ended long before.
-        // A pulse whose window a replica did not commit whole, which its
-        // engine's block statuses show, is played again, four times at
-        // most.
-        let mut attempts = 0;
-        let (start, end, from, read) = loop {
-            attempts += 1;
-            let start = (Outputs::now() + 80) * B + rate / 2 + 7;
-            let end = start + rate / 10;
-            pulse[1].store(end, Ordering::Relaxed);
-            pulse[0].store(start, Ordering::Relaxed);
-            let (from, to) = (start - rate / 10, end + line + late + rate / 10);
-            let mut read = None;
-            let written = until(20, || {
-                read = spans(from, to);
-                read.is_some() && Outputs::now() * B > to
-            });
-            pulse[0].store(u64::MAX, Ordering::Relaxed);
-            assert!(
-                written,
-                "delay {delay}: [{from}, {to}) never written: {}",
-                states(&nodes)
-            );
-            if committed(from, to) {
-                break (start, end, from, read.unwrap());
-            }
-            // What each replica's engine counted, so a replay leaves
-            // evidence of whether a divergence was resynced away.
-            let counts: Vec<String> = (0..REPLICAS)
-                .map(|n| {
-                    let m = node(&nodes, n).server.app.replica.contact_metrics();
-                    let divergences = m.as_ref().and_then(|m| m.replica).map(|r| r.divergences);
-                    let handovers = m.map(|m| m.resync.handovers);
-                    format!(
-                        "replica {n}: divergences {divergences:?}, resync hand-overs {handovers:?}"
-                    )
-                })
-                .collect();
-            eprintln!(
-                "delay {delay}: [{from}, {to}) not committed whole on every replica, again; {}",
-                counts.join("; ")
-            );
-            assert!(
-                attempts < 4,
-                "delay {delay}: no pulse of four committed whole on every replica: {}",
-                states(&nodes)
-            );
-        };
+        let (start, end, from, read) =
+            heard(&nodes, &outputs, &set.domain.0, &flows, &pulse, delay);
         let bits = |b: &[f32]| b.iter().map(|v| v.to_bits()).collect::<Vec<_>>();
         assert!(
             read.iter().all(|r| bits(r) == bits(&read[0])),
@@ -2624,6 +2641,7 @@ fn every_replica_takes_a_direct_out_at_the_input_tap_alike() {
 /// samples late, and at 0 not late at all, the three writing the same
 /// bits. A follower killed and started again takes the stored delay from
 /// the state it loads, with no write, and writes its peers' bits again.
+/// Only a pulse every replica committed whole is judged.
 #[test]
 #[cfg_attr(
     debug_assertions,
@@ -2671,6 +2689,8 @@ fn every_replica_delays_a_bus_alike() {
     let flows: Vec<String> = (set.outputs["out-pgm"]["flows"].as_array().unwrap().iter())
         .map(|f| f.as_str().unwrap().to_owned())
         .collect();
+    let engines = (0..REPLICAS).map(|n| node(&nodes, n).engine()).collect();
+    let (outputs, reader) = Outputs::read(set.domain.0.clone(), flows.clone(), engines);
     write(
         &nodes,
         0,
@@ -2680,27 +2700,6 @@ fn every_replica_delays_a_bus_alike() {
             ("/channels/ch/routes/pgm", json!(true)),
         ],
     );
-    // The left leg of samples [from, to) of every replica's output, once
-    // all are written.
-    let spans = |from: u64, to: u64| -> Option<Vec<Vec<f32>>> {
-        (flows.iter())
-            .map(|f| {
-                let generation = attach(&set.domain.0, f)?;
-                let input = generation.input(0).unwrap();
-                let mut buf = vec![0.0f32; 2 * B as usize];
-                let mut left = Vec::new();
-                for k in from / B..=to / B {
-                    let o = input.read(&mut SlotState::default(), k, &GroupWait::Skipped, &mut buf);
-                    if o != Outcome::Copy {
-                        return None;
-                    }
-                    left.extend_from_slice(&buf[..B as usize]);
-                }
-                let skip = (from % B) as usize;
-                Some(left[skip..skip + (to - from) as usize].to_vec())
-            })
-            .collect()
-    };
     let line = rate / 50;
     let late = samplez_dsp::LIMITER_DELAY as u64;
     // A pulse heard `delay` samples late on every replica, alike, after
@@ -2709,25 +2708,7 @@ fn every_replica_delays_a_bus_alike() {
         if let Some(n) = writer {
             write(nodes, n, &[("/buses/pgm/delay", json!(delay))]);
         }
-        // A pulse of 100 ms from 0.5 s on, off the block grid: the delay
-        // has applied on every replica and its crossfade ended long before.
-        let start = (Outputs::now() + 80) * B + rate / 2 + 7;
-        let end = start + rate / 10;
-        pulse[1].store(end, Ordering::Relaxed);
-        pulse[0].store(start, Ordering::Relaxed);
-        let (from, to) = (start - rate / 10, end + line + late + rate / 10);
-        let mut read = None;
-        let written = until(20, || {
-            read = spans(from, to);
-            read.is_some()
-        });
-        pulse[0].store(u64::MAX, Ordering::Relaxed);
-        assert!(
-            written,
-            "delay {delay}: [{from}, {to}) never written: {}",
-            states(nodes)
-        );
-        let read = read.unwrap();
+        let (start, end, from, read) = heard(nodes, &outputs, &set.domain.0, &flows, &pulse, delay);
         let bits = |b: &[f32]| b.iter().map(|v| v.to_bits()).collect::<Vec<_>>();
         assert!(
             read.iter().all(|r| bits(r) == bits(&read[0])),
@@ -2760,11 +2741,17 @@ fn every_replica_delays_a_bus_alike() {
         .find(|&n| node(&nodes, n).ops("/readyz").1["replica"]["id"] != leader)
         .unwrap();
     nodes[killed].take().unwrap().kill();
+    let flow = set.domain.0.join(format!("{}.mxl-flow", flows[killed]));
+    let gone = until(10, || !flow.exists());
+    assert!(gone, "the killed replica's engine still holds its flow");
     nodes[killed] = Some(set.start(killed, None));
+    outputs.restarted(killed, node(&nodes, killed).engine());
     steady(&nodes, killed);
     round(&nodes, None, held);
     // A write to the restarted follower moves every replica again.
     round(&nodes, Some(killed), line);
+    outputs.stop.store(true, Ordering::Relaxed);
+    reader.join().unwrap();
 }
 
 /// A stereo channel's image and balance are replicated state: every
