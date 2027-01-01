@@ -2741,6 +2741,9 @@ fn every_replica_delays_a_bus_alike() {
         .find(|&n| node(&nodes, n).ops("/readyz").1["replica"]["id"] != leader)
         .unwrap();
     nodes[killed].take().unwrap().kill();
+    let flow = set.domain.0.join(format!("{}.mxl-flow", flows[killed]));
+    let gone = until(10, || !flow.exists());
+    assert!(gone, "the killed replica's engine still holds its flow");
     nodes[killed] = Some(set.start(killed, None));
     outputs.restarted(killed, node(&nodes, killed).engine());
     steady(&nodes, killed);
