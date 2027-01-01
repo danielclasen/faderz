@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.16](https://github.com/danielclasen/faderz/compare/faderz-bridge-v0.4.15...faderz-bridge-v0.4.16) (2027-01-01)
+
+
+### Bug Fixes
+
+* **deps:** update rust crate reqwest to v0.13.6 ([#319](https://github.com/danielclasen/faderz/issues/319)) ([c793e0e](https://github.com/danielclasen/faderz/commit/c793e0e5bdff24246b07306aad05e996a18ac1a6))
+
 ## [0.4.15](https://github.com/danielclasen/faderz/compare/faderz-bridge-v0.4.14...faderz-bridge-v0.4.15) (2027-01-01)
 
 
