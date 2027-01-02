@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.9.14](https://github.com/danielclasen/faderz/compare/v0.9.13...v0.9.14) (2027-01-02)
+
+
+### Bug Fixes
+
+* **deps:** update dependency svelte to v5.64.0 ([#324](https://github.com/danielclasen/faderz/issues/324)) ([d0d105b](https://github.com/danielclasen/faderz/commit/d0d105b640918fd622c9087375b4c65ff78edcbb))
+
 ## [0.9.13](https://github.com/danielclasen/faderz/compare/v0.9.12...v0.9.13) (2027-01-02)
 
 
