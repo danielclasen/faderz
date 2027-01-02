@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.9.13](https://github.com/danielclasen/faderz/compare/v0.9.12...v0.9.13) (2027-01-02)
+
+
+### Bug Fixes
+
+* **deps:** update dependency svelte to v5.63.1 ([#322](https://github.com/danielclasen/faderz/issues/322)) ([a8548d7](https://github.com/danielclasen/faderz/commit/a8548d73724c77a8f2df1767629385dfffa2bc1c))
+* **deps:** update ghcr.io/danielclasen/samplez-builder:latest docker digest to ad93edf ([#321](https://github.com/danielclasen/faderz/issues/321)) ([a21e2ef](https://github.com/danielclasen/faderz/commit/a21e2ef4c8ccd94b903a79738cda1347ce288d50))
+
 ## [0.9.12](https://github.com/danielclasen/faderz/compare/v0.9.11...v0.9.12) (2027-01-01)
 
 
